@@ -50,7 +50,11 @@ class InicioFragment : Fragment(R.layout.fragment_inicio) {
 
     private fun configurarLista() {
         adapter = ProductoAdapter(
-            onClick = { producto -> aviso("Detalle de ${producto.nombre}: próximamente") },
+            onClick = { producto ->
+                val intent = android.content.Intent(requireContext(), com.gregorio.tandemmg.DetalleProductoActivity::class.java)
+                intent.putExtra(com.gregorio.tandemmg.DetalleProductoActivity.EXTRA_ID, producto.id)
+                startActivity(intent)
+            },
             onAgregar = { producto -> aviso("${producto.nombre} agregado al carrito") }
         )
         // 2 columnas vertical, 4 en horizontal

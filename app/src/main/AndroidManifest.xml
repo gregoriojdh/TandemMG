@@ -36,6 +36,10 @@
             android:name=".MainActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".DetalleProductoActivity"
+            android:exported="false" />
+
     </application>
 
 </manifest>

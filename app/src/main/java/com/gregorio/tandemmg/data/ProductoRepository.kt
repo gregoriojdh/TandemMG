@@ -34,6 +34,25 @@ class ProductoRepository {
             }
             .addOnFailureListener { e -> onError(e) }
     }
+    /** Lee un solo producto por su ID (para la pantalla de detalle) */
+    fun obtenerProducto(
+        id: String,
+        onResultado: (Producto?) -> Unit,
+        onError: (Exception) -> Unit
+    ) {
+        db.collection("productos").document(id)
+            .get()
+            .addOnSuccessListener { doc ->
+                val producto = try {
+                    doc.toObject(Producto::class.java)
+                } catch (e: Exception) {
+                    Log.e(TAG, "Producto con datos inválidos ($id): ${e.message}")
+                    null
+                }
+                onResultado(producto)
+            }
+            .addOnFailureListener { e -> onError(e) }
+    }
 
     companion object {
         private const val TAG = "ProductoRepository"
