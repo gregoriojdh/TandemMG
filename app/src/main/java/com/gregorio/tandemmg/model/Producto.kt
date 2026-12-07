@@ -9,11 +9,19 @@ import com.google.firebase.firestore.DocumentId
  */
 data class Producto(
     @DocumentId
-    val id: String = "",          // el ID automático del documento
+    val id: String = "",
     val nombre: String = "",
     val categoria: String = "",
-    val precio: Double = 0.0,     // "double" en Firestore
+    val precio: Double = 0.0,
     val imagenUrl: String = "",
     val descripcion: String = "",
-    val orden: Long = 0           // "int64" en Firestore
+    val orden: Long = 0,
+    val colores: List<ColorOpcion> = emptyList()   // vacía = el producto no tiene colores
+)
+
+/** Una opción de color de un producto (ej. Taza negra con $20 extra) */
+data class ColorOpcion(
+    val nombre: String = "",
+    val hex: String = "#FFFFFF",
+    val extra: Double = 0.0
 )

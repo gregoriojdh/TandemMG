@@ -4,6 +4,7 @@ import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Bundle
+import android.view.Gravity
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -16,6 +17,7 @@ import androidx.core.view.isVisible
 import com.bumptech.glide.Glide
 import com.gregorio.tandemmg.data.ProductoRepository
 import com.gregorio.tandemmg.databinding.ActivityDetalleProductoBinding
+import com.gregorio.tandemmg.model.ColorOpcion
 import com.gregorio.tandemmg.model.Producto
 import java.util.Locale
 
@@ -25,17 +27,11 @@ class DetalleProductoActivity : AppCompatActivity() {
     private val repository = ProductoRepository()
 
     private var producto: Producto? = null
-    private var cantidad = 1
+    private var opcionesColor: List<ColorOpcion> = emptyList()   // vienen de Firestore
     private var colorSeleccionado = 0
+    private var cantidad = 1
     private var fotoCliente: Uri? = null
     private var esFavorito = false
-
-    private val colores = listOf(
-        "Blanca" to "#FFFFFF",
-        "Rosa" to "#F4A3C6",
-        "Lila" to "#C9B5E6",
-        "Negra" to "#2A2140"
-    )
 
     // Selector de fotos de Android: no necesita pedir permisos de galería
     private val selectorFoto =
@@ -59,8 +55,8 @@ class DetalleProductoActivity : AppCompatActivity() {
             return
         }
 
+        binding.seccionColor.isVisible = false   // se muestra solo si el producto tiene colores
         configurarBotones()
-        dibujarColores()
         cargarProducto(id)
     }
 
@@ -89,9 +85,17 @@ class DetalleProductoActivity : AppCompatActivity() {
     private fun mostrarProducto(p: Producto) {
         binding.tvCategoria.text = p.categoria
         binding.tvNombre.text = p.nombre
-        binding.tvPrecio.text = formatearPrecio(p.precio)
         binding.tvDescripcion.text = p.descripcion
-        Glide.with(this).load(p.imagenUrl).centerCrop().into(binding.ivFoto)
+
+        // fitCenter: la foto se ve completa, sin recortes
+        Glide.with(this).load(p.imagenUrl).fitCenter().into(binding.ivFoto)
+
+        // Colores: solo si el producto los tiene en Firestore
+        opcionesColor = p.colores
+        colorSeleccionado = 0
+        binding.seccionColor.isVisible = opcionesColor.isNotEmpty()
+        if (opcionesColor.isNotEmpty()) dibujarColores()
+
         actualizarTotal()
     }
 
@@ -126,23 +130,24 @@ class DetalleProductoActivity : AppCompatActivity() {
 
         binding.btnAgregarCarrito.setOnClickListener {
             val p = producto ?: return@setOnClickListener
+            val color = opcionesColor.getOrNull(colorSeleccionado)?.let { " · ${it.nombre}" } ?: ""
             // En el siguiente paso esto se guarda en el carrito real
-            aviso("${p.nombre} x$cantidad · ${colores[colorSeleccionado].first} agregado al carrito")
+            aviso("${p.nombre}$color x$cantidad agregado al carrito")
         }
     }
 
-    /** Crea los 4 círculos de color desde el código, sin XML repetido */
+    /** Crea los círculos de color a partir de lo que dice Firestore */
     private fun dibujarColores() {
         val d = resources.displayMetrics.density
         val contenedor = binding.contenedorColores
         contenedor.removeAllViews()
 
-        colores.forEachIndexed { index, (nombre, hex) ->
+        opcionesColor.forEachIndexed { index, opcion ->
             val anillo = FrameLayout(this).apply {
                 layoutParams = LinearLayout.LayoutParams((42 * d).toInt(), (42 * d).toInt()).apply {
                     marginEnd = (8 * d).toInt()
                 }
-                contentDescription = "Color $nombre"
+                contentDescription = "Color ${opcion.nombre}"
                 background = GradientDrawable().apply {
                     shape = GradientDrawable.OVAL
                     if (index == colorSeleccionado) {
@@ -151,17 +156,17 @@ class DetalleProductoActivity : AppCompatActivity() {
                 }
                 setOnClickListener {
                     colorSeleccionado = index
-                    binding.tvColor.text = "Color: $nombre"
-                    dibujarColores()   // redibuja para mover el anillo de selección
+                    dibujarColores()     // mueve el anillo de selección
+                    actualizarTotal()    // el precio puede cambiar (ej. taza negra)
                 }
             }
             val circulo = View(this).apply {
                 layoutParams = FrameLayout.LayoutParams((32 * d).toInt(), (32 * d).toInt()).apply {
-                    gravity = android.view.Gravity.CENTER
+                    gravity = Gravity.CENTER
                 }
                 background = GradientDrawable().apply {
                     shape = GradientDrawable.OVAL
-                    setColor(Color.parseColor(hex))
+                    setColor(colorSeguro(opcion.hex))
                     setStroke((1 * d).toInt(), ContextCompat.getColor(context, R.color.tandem_borde))
                 }
             }
@@ -170,11 +175,30 @@ class DetalleProductoActivity : AppCompatActivity() {
         }
     }
 
+    /** Precio de una pieza: precio base + lo que aumenta el color elegido */
+    private fun precioUnitario(): Double {
+        val base = producto?.precio ?: 0.0
+        val extra = opcionesColor.getOrNull(colorSeleccionado)?.extra ?: 0.0
+        return base + extra
+    }
+
     private fun actualizarTotal() {
         binding.tvCantidad.text = cantidad.toString()
-        val precio = producto?.precio ?: 0.0
-        binding.tvTotal.text = formatearPrecio(precio * cantidad)
+        binding.tvPrecio.text = formatearPrecio(precioUnitario())
+        binding.tvTotal.text = formatearPrecio(precioUnitario() * cantidad)
+
+        opcionesColor.getOrNull(colorSeleccionado)?.let { opcion ->
+            binding.tvColor.text = if (opcion.extra > 0) {
+                "Color: ${opcion.nombre} (+${formatearPrecio(opcion.extra)})"
+            } else {
+                "Color: ${opcion.nombre}"
+            }
+        }
     }
+
+    /** Si el hex de Firestore viene mal escrito, usa blanco en lugar de cerrar la app */
+    private fun colorSeguro(hex: String): Int =
+        try { Color.parseColor(hex) } catch (e: IllegalArgumentException) { Color.WHITE }
 
     private fun formatearPrecio(valor: Double): String =
         String.format(Locale("es", "MX"), "$%,.0f", valor)
