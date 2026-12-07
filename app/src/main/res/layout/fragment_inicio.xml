@@ -16,24 +16,51 @@
         android:paddingHorizontal="20dp"
         android:paddingTop="16dp">
 
-        <!-- Encabezado: logo + campana -->
+        <!-- Encabezado: logo en cuadrito + saludo + campana -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <ImageView
-                android:layout_width="wrap_content"
-                android:layout_height="40dp"
-                android:adjustViewBounds="true"
-                android:src="@drawable/logo_tandemmyg"
-                android:contentDescription="Tandem M&amp;G" />
+            <FrameLayout
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:background="@drawable/bg_cuadro_logo">
 
-            <View
+                <ImageView
+                    android:layout_width="46dp"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:adjustViewBounds="true"
+                    android:src="@drawable/logo_tandem_recortado"
+                    android:contentDescription="Tandem M&amp;G" />
+            </FrameLayout>
+
+            <LinearLayout
                 android:layout_width="0dp"
-                android:layout_height="1dp"
-                android:layout_weight="1" />
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="12dp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvBienvenida"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Bienvenido"
+                    android:textColor="@color/tandem_texto_suave"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/tvSaludo"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/jakarta_bold"
+                    android:text="Invitado"
+                    android:textColor="@color/tandem_ciruela"
+                    android:textSize="17sp" />
+            </LinearLayout>
 
             <FrameLayout
                 android:layout_width="44dp"
@@ -58,20 +85,11 @@
             </FrameLayout>
         </LinearLayout>
 
-        <!-- Saludo -->
+        <!-- Título -->
         <TextView
-            android:id="@+id/tvSaludo"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
-            android:text="Hola, invitado"
-            android:textColor="@color/tandem_texto_suave"
-            android:textSize="14sp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
             android:fontFamily="@font/jakarta_extrabold"
             android:text="¿Qué quieres regalar hoy?"
             android:textColor="@color/tandem_ciruela"

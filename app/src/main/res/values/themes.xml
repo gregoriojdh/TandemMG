@@ -17,9 +17,10 @@
         <item name="android:statusBarColor">@color/tandem_fondo</item>
         <item name="android:windowLightStatusBar">true</item>
 
-        <!-- Plus Jakarta Sans en toda la app -->
+        <!-- Plus Jakarta Sans en toda la app.
+             Solo android:fontFamily, para que cada layout pueda
+             pedir su propio grosor (jakarta_bold, jakarta_extrabold) -->
         <item name="android:fontFamily">@font/jakarta</item>
-        <item name="fontFamily">@font/jakarta</item>
     </style>
 
     <!-- Tema del Splash: fondo blanco como en el Figma -->

@@ -43,9 +43,9 @@ class InicioFragment : Fragment(R.layout.fragment_inicio) {
     private fun configurarSaludo() {
         val usuario = FirebaseAuth.getInstance().currentUser
         val nombre = usuario?.displayName?.takeIf { it.isNotBlank() }
-            ?: usuario?.email?.substringBefore("@")
-            ?: "invitado"
-        binding.tvSaludo.text = "Hola, $nombre"
+            ?: usuario?.email?.substringBefore("@")?.replaceFirstChar { it.uppercase() }
+            ?: "Invitado"
+        binding.tvSaludo.text = nombre
     }
 
     private fun configurarLista() {
