@@ -1,61 +1,61 @@
 package com.gregorio.tandemmg
 
-import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
-import android.widget.Button
+import android.widget.ImageView
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import com.google.firebase.auth.FirebaseAuth
+import androidx.core.content.ContextCompat
+import androidx.fragment.app.Fragment
+import com.gregorio.tandemmg.databinding.ActivityMainBinding
+import com.gregorio.tandemmg.ui.InicioFragment
 
 class MainActivity : AppCompatActivity() {
 
-    private lateinit var auth: FirebaseAuth
-    private lateinit var tvBienvenida: TextView
-    private lateinit var btnLogout: Button
-    private lateinit var btnWa1: Button
-    private lateinit var btnWa2: Button
-    private lateinit var btnWa3: Button
-    private lateinit var btnWa4: Button
+    private lateinit var binding: ActivityMainBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
-        auth = FirebaseAuth.getInstance()
+        // Solo la primera vez; al girar la pantalla Android restaura el Fragment solo
+        if (savedInstanceState == null) mostrar(InicioFragment())
+        marcar(binding.icInicio, binding.txtInicio)
 
-        tvBienvenida = findViewById(R.id.tvBienvenida)
-        btnLogout = findViewById(R.id.btnLogout)
-        btnWa1 = findViewById(R.id.btnWa1)
-        btnWa2 = findViewById(R.id.btnWa2)
-        btnWa3 = findViewById(R.id.btnWa3)
-        btnWa4 = findViewById(R.id.btnWa4)
-
-        // Mostrar nombre del usuario
-        val usuario = auth.currentUser
-        if (usuario != null) {
-            val nombre = usuario.displayName ?: usuario.email ?: "cliente"
-            tvBienvenida.text = "Hola, $nombre 👋"
+        binding.navInicio.setOnClickListener {
+            mostrar(InicioFragment())
+            marcar(binding.icInicio, binding.txtInicio)
         }
-
-        // Botones WhatsApp
-        btnWa1.setOnClickListener { abrirWhatsApp("Hola! Me interesa la Taza personalizada 🫖") }
-        btnWa2.setOnClickListener { abrirWhatsApp("Hola! Me interesa el Cuadro con foto 🖼️") }
-        btnWa3.setOnClickListener { abrirWhatsApp("Hola! Me interesa el Llavero grabado 🔑") }
-        btnWa4.setOnClickListener { abrirWhatsApp("Hola! Me interesa la Caja de regalo 🎁") }
-
-        // Cerrar sesión
-        btnLogout.setOnClickListener {
-            auth.signOut()
-            startActivity(Intent(this, LoginActivity::class.java))
-            finish()
-        }
+        binding.navBuscar.setOnClickListener { proximamente("Buscar") }
+        binding.navPedidos.setOnClickListener { proximamente("Pedidos") }
+        binding.navPerfil.setOnClickListener { proximamente("Perfil") }
+        binding.fabCarrito.setOnClickListener { proximamente("Carrito") }
     }
 
-    private fun abrirWhatsApp(mensaje: String) {
-        val numero = "529615603262"
-        val url = "https://wa.me/$numero?text=${Uri.encode(mensaje)}"
-        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
-        startActivity(intent)
+    private fun mostrar(fragment: Fragment) {
+        supportFragmentManager.beginTransaction()
+            .replace(R.id.contenedor, fragment)
+            .commit()
     }
+
+    /** Pinta de rosa la pestaña activa y de gris claro las demás */
+    private fun marcar(icono: ImageView, texto: TextView) {
+        val inactivo = ContextCompat.getColor(this, R.color.tandem_borde)
+        val activo = ContextCompat.getColor(this, R.color.tandem_rosa)
+        listOf(
+            binding.icInicio to binding.txtInicio,
+            binding.icBuscar to binding.txtBuscar,
+            binding.icPedidos to binding.txtPedidos,
+            binding.icPerfil to binding.txtPerfil
+        ).forEach { (ic, tx) ->
+            ic.setColorFilter(inactivo)
+            tx.setTextColor(inactivo)
+        }
+        icono.setColorFilter(activo)
+        texto.setTextColor(activo)
+    }
+
+    private fun proximamente(seccion: String) =
+        Toast.makeText(this, "$seccion: próximamente", Toast.LENGTH_SHORT).show()
 }
