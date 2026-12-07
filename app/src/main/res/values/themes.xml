@@ -1,28 +1,31 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
+<resources>
 
-    <style name="Base.Theme.TandemMG" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/coral</item>
-        <item name="colorPrimaryDark">@color/coral_dark</item>
-        <item name="colorSecondary">@color/gold</item>
-        <item name="colorSecondaryVariant">@color/gold_dark</item>
-        <item name="android:colorBackground">@color/background</item>
-        <item name="android:windowBackground">@color/background</item>
-        <item name="colorSurface">@color/surface</item>
+    <style name="Theme.TandemMG" parent="Theme.Material3.Light.NoActionBar">
+        <!-- Colores principales -->
+        <item name="colorPrimary">@color/tandem_ciruela</item>
         <item name="colorOnPrimary">@color/white</item>
+        <item name="colorSecondary">@color/tandem_frambuesa</item>
         <item name="colorOnSecondary">@color/white</item>
-        <item name="colorOnBackground">@color/text_primary</item>
-        <item name="colorOnSurface">@color/text_primary</item>
+
+        <!-- Fondos y textos -->
+        <item name="android:colorBackground">@color/tandem_fondo</item>
+        <item name="colorOnBackground">@color/tandem_ciruela</item>
+        <item name="colorSurface">@color/white</item>
+        <item name="colorOnSurface">@color/tandem_ciruela</item>
+
+        <!-- Barra de estado clara con iconos oscuros -->
+        <item name="android:statusBarColor">@color/tandem_fondo</item>
+        <item name="android:windowLightStatusBar">true</item>
+
+        <!-- Plus Jakarta Sans en toda la app -->
+        <item name="android:fontFamily">@font/jakarta</item>
+        <item name="fontFamily">@font/jakarta</item>
     </style>
 
-    <style name="Theme.TandemMG" parent="Base.Theme.TandemMG" />
-
-    <!-- Tema para SplashActivity -->
+    <!-- Tema del Splash: fondo blanco como en el Figma -->
     <style name="Theme.TandemMG.Splash" parent="Theme.TandemMG">
-        <item name="android:windowBackground">@color/background</item>
-        <item name="android:windowNoTitle">true</item>
-        <item name="android:windowFullscreen">true</item>
-        <item name="android:statusBarColor">@color/background</item>
-        <item name="android:navigationBarColor">@color/background</item>
+        <item name="android:windowBackground">@color/white</item>
+        <item name="android:statusBarColor">@color/white</item>
     </style>
 
 </resources>

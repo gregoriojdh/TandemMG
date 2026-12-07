@@ -1,30 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-
-    <!-- Colores principales -->
-    <color name="coral">#E8635A</color>
-    <color name="gold">#C9A84C</color>
-
-    <!-- Variantes del coral -->
-    <color name="coral_dark">#C4443B</color>
-    <color name="coral_light">#F0928B</color>
-
-    <!-- Variantes del dorado -->
-    <color name="gold_dark">#A07830</color>
-    <color name="gold_light">#E0C078</color>
-
-    <!-- Neutros -->
+    <!-- Base -->
     <color name="white">#FFFFFFFF</color>
     <color name="black">#FF000000</color>
-    <color name="background">#FFFAFAFA</color>
-    <color name="surface">#FFFFFFFF</color>
-    <color name="text_primary">#FF212121</color>
-    <color name="text_secondary">#FF757575</color>
-    <color name="divider">#FFBDBDBD</color>
 
-    <!-- Tema oscuro -->
-    <color name="background_dark">#FF121212</color>
-    <color name="surface_dark">#FF1E1E1E</color>
-    <color name="text_primary_dark">#FFFAFAFA</color>
+    <!-- Rediseño Tandem M&G (tomados del Figma) -->
+    <color name="tandem_fondo">#F7F5FB</color>
+    <color name="tandem_ciruela">#2A2140</color>
+    <color name="tandem_frambuesa">#C23F7C</color>
+    <color name="tandem_rosa">#F4A3C6</color>
+    <color name="tandem_rosa_claro">#FCE8F1</color>
+    <color name="tandem_lila_claro">#F1ECFA</color>
+    <color name="tandem_azul_claro">#E8EEFB</color>
+    <color name="tandem_input">#F4F2F8</color>
+    <color name="tandem_borde">#E6E1F0</color>
+    <color name="tandem_texto_suave">#6E6680</color>
+    <color name="tandem_verde">#2E8B60</color>
 
+    <!-- Colores del diseño anterior (temporales, se borran al terminar el rediseño) -->
+    <color name="coral">#E8635A</color>
+    <color name="gold">#C9A84C</color>
+    <color name="background">#FFF8F5</color>
+    <color name="text_primary">#2D2D2D</color>
+    <color name="text_secondary">#757575</color>
+    <color name="coral_dark">#C94C44</color>
+    <color name="coral_light">#F7C8C4</color>
+    <color name="gold_light">#E8D9A8</color>
+    <color name="card_background">#FFFFFF</color>
+    <color name="divider">#E0E0E0</color>
 </resources>

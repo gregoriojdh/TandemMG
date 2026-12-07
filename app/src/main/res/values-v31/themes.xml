@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Android 12+: el splash del sistema queda en blanco y sin ícono,
+         así solo se ve nuestro SplashActivity con el logo y la frase -->
+    <style name="Theme.TandemMG.Splash" parent="Theme.TandemMG">
+        <item name="android:windowBackground">@color/white</item>
+        <item name="android:statusBarColor">@color/white</item>
+        <item name="android:windowSplashScreenBackground">@color/white</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+    </style>
+
+</resources>
