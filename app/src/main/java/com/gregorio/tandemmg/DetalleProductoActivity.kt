@@ -1,5 +1,9 @@
 package com.gregorio.tandemmg
 
+import android.content.Intent
+import com.gregorio.tandemmg.data.CarritoRepository
+import com.gregorio.tandemmg.model.ItemCarrito
+
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
@@ -37,6 +41,11 @@ class DetalleProductoActivity : AppCompatActivity() {
     private val selectorFoto =
         registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
             if (uri != null) {
+                try {
+                    contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                } catch (e: SecurityException) {
+                    // Algunos teléfonos no lo permiten; la foto sigue funcionando mientras la app esté abierta
+                }
                 fotoCliente = uri
                 binding.ivFotoCliente.isVisible = true
                 Glide.with(this).load(uri).centerCrop().into(binding.ivFotoCliente)
@@ -130,9 +139,25 @@ class DetalleProductoActivity : AppCompatActivity() {
 
         binding.btnAgregarCarrito.setOnClickListener {
             val p = producto ?: return@setOnClickListener
-            val color = opcionesColor.getOrNull(colorSeleccionado)?.let { " · ${it.nombre}" } ?: ""
-            // En el siguiente paso esto se guarda en el carrito real
-            aviso("${p.nombre}$color x$cantidad agregado al carrito")
+            val color = opcionesColor.getOrNull(colorSeleccionado)?.nombre
+            val texto = binding.etTexto.text.toString().trim()
+            val foto = fotoCliente?.toString()
+
+            CarritoRepository.agregar(
+                ItemCarrito(
+                    clave = "${p.id}|$color|$texto|$foto",
+                    productoId = p.id,
+                    nombre = p.nombre,
+                    imagenUrl = p.imagenUrl,
+                    precioUnitario = precioUnitario(),
+                    cantidad = cantidad,
+                    color = color,
+                    texto = texto,
+                    fotoUri = foto
+                )
+            )
+            aviso("${p.nombre} agregado al carrito")
+            finish()   // regresa al catálogo; el número del carrito ya subió
         }
     }
 

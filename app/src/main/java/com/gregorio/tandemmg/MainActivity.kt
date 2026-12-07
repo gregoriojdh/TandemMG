@@ -1,12 +1,15 @@
 package com.gregorio.tandemmg
 
+import android.content.Intent
 import android.os.Bundle
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
+import com.gregorio.tandemmg.data.CarritoRepository
 import com.gregorio.tandemmg.databinding.ActivityMainBinding
 import com.gregorio.tandemmg.ui.InicioFragment
 
@@ -30,7 +33,16 @@ class MainActivity : AppCompatActivity() {
         binding.navBuscar.setOnClickListener { proximamente("Buscar") }
         binding.navPedidos.setOnClickListener { proximamente("Pedidos") }
         binding.navPerfil.setOnClickListener { proximamente("Perfil") }
-        binding.fabCarrito.setOnClickListener { proximamente("Carrito") }
+
+        binding.fabCarrito.setOnClickListener {
+            startActivity(Intent(this, CarritoActivity::class.java))
+        }
+
+        // El número del botón central se actualiza solo cuando cambia el carrito
+        CarritoRepository.totalPiezas.observe(this) { piezas ->
+            binding.tvBadgeCarrito.isVisible = piezas > 0
+            binding.tvBadgeCarrito.text = if (piezas > 9) "9+" else piezas.toString()
+        }
     }
 
     private fun mostrar(fragment: Fragment) {
