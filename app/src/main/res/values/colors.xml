@@ -16,6 +16,7 @@
     <color name="tandem_borde">#E6E1F0</color>
     <color name="tandem_texto_suave">#6E6680</color>
     <color name="tandem_verde">#2E8B60</color>
+    <color name="tandem_lila_texto">#6B4E8E</color>   <!-- frase "Un amor, un arte" -->
 
     <!-- Colores del diseño anterior (temporales, se borran al terminar el rediseño) -->
     <color name="coral">#E8635A</color>

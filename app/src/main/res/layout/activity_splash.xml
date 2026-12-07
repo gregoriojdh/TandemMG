@@ -4,13 +4,14 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background">
+    android:background="@color/white">
 
     <!-- Logo -->
     <ImageView
         android:id="@+id/ivLogo"
         android:layout_width="260dp"
-        android:layout_height="260dp"
+        android:layout_height="wrap_content"
+        android:adjustViewBounds="true"
         android:src="@drawable/logo_tandemmyg"
         android:contentDescription="Logo Tandem M&amp;G"
         app:layout_constraintBottom_toTopOf="@id/tvSlogan"
@@ -19,19 +20,34 @@
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintVertical_chainStyle="packed" />
 
-    <!-- Slogan -->
+    <!-- Slogan en Parisienne -->
     <TextView
         android:id="@+id/tvSlogan"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
         android:text="@string/app_slogan"
-        android:textColor="@color/coral"
-        android:textSize="22sp"
-        android:fontFamily="@font/dancing_script"
-        android:layout_marginTop="12dp"
+        android:textColor="@color/tandem_lila_texto"
+        android:textSize="30sp"
+        android:fontFamily="@font/parisienne_regular"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/ivLogo" />
+
+    <!-- Texto inferior -->
+    <TextView
+        android:id="@+id/tvPie"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="48dp"
+        android:text="Regalos personalizados"
+        android:textAllCaps="true"
+        android:letterSpacing="0.2"
+        android:textSize="12sp"
+        android:textColor="@color/tandem_texto_suave"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
