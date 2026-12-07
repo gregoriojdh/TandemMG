@@ -1,5 +1,6 @@
 package com.gregorio.tandemmg.data
 
+import android.util.Log
 import com.google.firebase.firestore.FirebaseFirestore
 import com.gregorio.tandemmg.model.Producto
 
@@ -16,12 +17,25 @@ class ProductoRepository {
         onError: (Exception) -> Unit
     ) {
         db.collection("productos")
-            .orderBy("orden")                       // respeta el campo "orden"
+            .orderBy("orden")
             .get()
             .addOnSuccessListener { snapshot ->
-                // Convierte cada documento en un objeto Producto
-                onResultado(snapshot.toObjects(Producto::class.java))
+                // Convertimos documento por documento.
+                // Si uno tiene datos mal capturados, lo saltamos en vez de cerrar la app.
+                val productos = snapshot.documents.mapNotNull { doc ->
+                    try {
+                        doc.toObject(Producto::class.java)
+                    } catch (e: Exception) {
+                        Log.e(TAG, "Producto con datos inválidos (${doc.id}): ${e.message}")
+                        null
+                    }
+                }
+                onResultado(productos)
             }
             .addOnFailureListener { e -> onError(e) }
+    }
+
+    companion object {
+        private const val TAG = "ProductoRepository"
     }
 }
