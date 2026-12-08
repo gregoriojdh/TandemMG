@@ -12,6 +12,7 @@ import androidx.fragment.app.Fragment
 import com.gregorio.tandemmg.data.CarritoRepository
 import com.gregorio.tandemmg.databinding.ActivityMainBinding
 import com.gregorio.tandemmg.ui.InicioFragment
+import com.gregorio.tandemmg.ui.PerfilFragment
 
 class MainActivity : AppCompatActivity() {
 
@@ -32,7 +33,10 @@ class MainActivity : AppCompatActivity() {
         }
         binding.navBuscar.setOnClickListener { proximamente("Buscar") }
         binding.navPedidos.setOnClickListener { proximamente("Pedidos") }
-        binding.navPerfil.setOnClickListener { proximamente("Perfil") }
+        binding.navPerfil.setOnClickListener {
+            mostrar(PerfilFragment())
+            marcar(binding.icPerfil, binding.txtPerfil)
+        }
 
         binding.fabCarrito.setOnClickListener {
             startActivity(Intent(this, CarritoActivity::class.java))

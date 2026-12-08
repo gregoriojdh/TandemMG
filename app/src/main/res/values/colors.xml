@@ -29,4 +29,7 @@
     <color name="gold_light">#E8D9A8</color>
     <color name="card_background">#FFFFFF</color>
     <color name="divider">#E0E0E0</color>
+
+    <color name="tandem_verde_claro">#E3F2EA</color>
+
 </resources>
