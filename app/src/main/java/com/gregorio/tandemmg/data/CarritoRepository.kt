@@ -20,9 +20,19 @@ object CarritoRepository {
     /** Total de piezas, para el número del botón central */
     val totalPiezas: LiveData<Int> = _items.map { lista -> lista.sumOf { it.cantidad } }
 
+    /**
+     * Dos artículos son "el mismo" si coinciden producto, color, texto y foto.
+     * No usamos la clave porque el catálogo y el detalle la arman distinto.
+     */
+    private fun esElMismo(a: ItemCarrito, b: ItemCarrito): Boolean =
+        a.productoId == b.productoId &&
+                a.color.orEmpty() == b.color.orEmpty() &&
+                a.texto.trim() == b.texto.trim() &&
+                a.fotoUri.orEmpty() == b.fotoUri.orEmpty()
+
     fun agregar(nuevo: ItemCarrito) {
         val lista = _items.value.orEmpty().toMutableList()
-        val i = lista.indexOfFirst { it.clave == nuevo.clave }
+        val i = lista.indexOfFirst { esElMismo(it, nuevo) }
         if (i >= 0) {
             val suma = (lista[i].cantidad + nuevo.cantidad).coerceAtMost(MAXIMO)
             lista[i] = lista[i].copy(cantidad = suma)
