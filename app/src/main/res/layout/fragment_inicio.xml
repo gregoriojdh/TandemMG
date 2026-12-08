@@ -62,10 +62,15 @@
                     android:textSize="17sp" />
             </LinearLayout>
 
+            <!-- Campana: ahora tiene id y el puntito empieza oculto -->
             <FrameLayout
+                android:id="@+id/btnNotificaciones"
                 android:layout_width="44dp"
                 android:layout_height="44dp"
-                android:background="@drawable/bg_circulo_borde">
+                android:background="@drawable/bg_circulo_borde"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackgroundBorderless">
 
                 <ImageView
                     android:layout_width="22dp"
@@ -76,12 +81,14 @@
                     android:contentDescription="Notificaciones" />
 
                 <View
-                    android:layout_width="8dp"
-                    android:layout_height="8dp"
+                    android:id="@+id/puntoNotificaciones"
+                    android:layout_width="9dp"
+                    android:layout_height="9dp"
                     android:layout_gravity="top|end"
-                    android:layout_marginTop="10dp"
-                    android:layout_marginEnd="10dp"
-                    android:background="@drawable/bg_boton_mas" />
+                    android:layout_marginTop="9dp"
+                    android:layout_marginEnd="9dp"
+                    android:background="@drawable/bg_paso_hecho"
+                    android:visibility="gone" />
             </FrameLayout>
         </LinearLayout>
 
@@ -162,12 +169,13 @@
                 <TextView
                     android:id="@+id/btnEmpezar"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_height="44dp"
                     android:layout_marginTop="14dp"
                     android:background="@drawable/bg_boton_blanco"
                     android:fontFamily="@font/jakarta_bold"
-                    android:paddingHorizontal="20dp"
-                    android:paddingVertical="10dp"
+                    android:gravity="center"
+                    android:includeFontPadding="false"
+                    android:paddingHorizontal="24dp"
                     android:text="Empezar"
                     android:textColor="@color/tandem_ciruela"
                     android:textSize="14sp" />

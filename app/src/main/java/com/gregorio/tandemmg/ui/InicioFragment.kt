@@ -1,5 +1,6 @@
 package com.gregorio.tandemmg.ui
 
+import android.content.Intent
 import android.content.res.Configuration
 import android.os.Bundle
 import android.view.View
@@ -11,8 +12,13 @@ import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.GridLayoutManager
 import com.google.android.material.chip.Chip
 import com.google.firebase.auth.FirebaseAuth
+import com.gregorio.tandemmg.DetalleProductoActivity
+import com.gregorio.tandemmg.MainActivity
+import com.gregorio.tandemmg.NotificacionesActivity
 import com.gregorio.tandemmg.R
+import com.gregorio.tandemmg.data.AvisosRepository
 import com.gregorio.tandemmg.data.CarritoRepository
+import com.gregorio.tandemmg.data.PedidoRepository
 import com.gregorio.tandemmg.databinding.FragmentInicioBinding
 import com.gregorio.tandemmg.model.ItemCarrito
 import com.gregorio.tandemmg.model.Producto
@@ -39,8 +45,13 @@ class InicioFragment : Fragment(R.layout.fragment_inicio) {
             binding.scroll.smoothScrollTo(0, binding.encabezadoProductos.top)
         }
         binding.tvVerTodo.setOnClickListener { viewModel.filtrar(CatalogoViewModel.TODOS) }
-        binding.barraBusqueda.setOnClickListener { (activity as? com.gregorio.tandemmg.MainActivity)?.irABuscar() }
+        binding.barraBusqueda.setOnClickListener { (activity as? MainActivity)?.irABuscar() }
         binding.tvError.setOnClickListener { viewModel.cargarProductos() }
+
+        // Campana: abre la pantalla de avisos
+        binding.btnNotificaciones.setOnClickListener {
+            startActivity(Intent(requireContext(), NotificacionesActivity::class.java))
+        }
     }
 
     private fun configurarSaludo() {
@@ -49,6 +60,26 @@ class InicioFragment : Fragment(R.layout.fragment_inicio) {
             ?: usuario?.email?.substringBefore("@")?.replaceFirstChar { it.uppercase() }
             ?: "Invitado"
         binding.tvSaludo.text = nombre
+    }
+
+    /**
+     * Prende el puntito rosa si algún pedido cambió de estado
+     * desde la última vez que el cliente abrió los avisos.
+     */
+    private fun revisarAvisos() {
+        val usuario = FirebaseAuth.getInstance().currentUser
+        if (usuario == null) {
+            binding.puntoNotificaciones.isVisible = false
+            return
+        }
+        PedidoRepository().obtenerPedidosDe(usuario.uid,
+            onListo = { pedidos ->
+                if (_binding == null) return@obtenerPedidosDe   // ya salió de la pantalla
+                binding.puntoNotificaciones.isVisible =
+                    AvisosRepository.hayNuevos(requireContext(), pedidos)
+            },
+            onError = { /* sin conexión: dejamos el puntito como estaba */ }
+        )
     }
 
     private fun configurarLista() {
@@ -70,8 +101,8 @@ class InicioFragment : Fragment(R.layout.fragment_inicio) {
     }
 
     private fun abrirDetalle(producto: Producto) {
-        val intent = android.content.Intent(requireContext(), com.gregorio.tandemmg.DetalleProductoActivity::class.java)
-        intent.putExtra(com.gregorio.tandemmg.DetalleProductoActivity.EXTRA_ID, producto.id)
+        val intent = Intent(requireContext(), DetalleProductoActivity::class.java)
+        intent.putExtra(DetalleProductoActivity.EXTRA_ID, producto.id)
         startActivity(intent)
     }
 
@@ -140,6 +171,7 @@ class InicioFragment : Fragment(R.layout.fragment_inicio) {
     override fun onResume() {
         super.onResume()
         configurarSaludo()   // si el cliente acaba de iniciar sesión, ya sale su nombre
+        revisarAvisos()      // al volver de Avisos, el puntito se apaga solo
     }
 
     override fun onDestroyView() {
