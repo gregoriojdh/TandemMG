@@ -8,6 +8,7 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.gregorio.tandemmg.R
+import com.gregorio.tandemmg.data.FavoritosRepository
 import com.gregorio.tandemmg.databinding.ItemProductoBinding
 import com.gregorio.tandemmg.model.Producto
 import java.util.Locale
@@ -18,7 +19,8 @@ import java.util.Locale
  */
 class ProductoAdapter(
     private val onClick: (Producto) -> Unit,
-    private val onAgregar: (Producto) -> Unit
+    private val onAgregar: (Producto) -> Unit,
+    private val onFavorito: (Producto, Boolean) -> Unit = { _, _ -> }
 ) : ListAdapter<Producto, ProductoAdapter.ProductoViewHolder>(DIFF) {
 
     class ProductoViewHolder(val binding: ItemProductoBinding) :
@@ -53,8 +55,24 @@ class ProductoAdapter(
             .centerCrop()
             .into(b.ivProducto)
 
+        // Corazón: lleno si es favorito, vacío si no
+        pintarCorazon(b, FavoritosRepository.esFavorito(producto.id))
+        b.btnFavorito.setOnClickListener {
+            val ahora = FavoritosRepository.alternar(producto.id)
+            pintarCorazon(b, ahora)
+            onFavorito(producto, ahora)
+        }
+
         b.root.setOnClickListener { onClick(producto) }
         b.btnAgregar.setOnClickListener { onAgregar(producto) }
+    }
+
+    private fun pintarCorazon(b: ItemProductoBinding, favorito: Boolean) {
+        b.btnFavorito.setImageResource(
+            if (favorito) R.drawable.ic_favorito_lleno else R.drawable.ic_favorito
+        )
+        b.btnFavorito.contentDescription =
+            if (favorito) "Quitar de favoritos" else "Agregar a favoritos"
     }
 
     private fun formatearPrecio(precio: Double): String =

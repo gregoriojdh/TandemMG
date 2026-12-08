@@ -12,7 +12,10 @@ import androidx.recyclerview.widget.GridLayoutManager
 import com.google.android.material.chip.Chip
 import com.google.firebase.auth.FirebaseAuth
 import com.gregorio.tandemmg.R
+import com.gregorio.tandemmg.data.CarritoRepository
 import com.gregorio.tandemmg.databinding.FragmentInicioBinding
+import com.gregorio.tandemmg.model.ItemCarrito
+import com.gregorio.tandemmg.model.Producto
 import com.gregorio.tandemmg.viewmodel.CatalogoViewModel
 
 class InicioFragment : Fragment(R.layout.fragment_inicio) {
@@ -50,18 +53,48 @@ class InicioFragment : Fragment(R.layout.fragment_inicio) {
 
     private fun configurarLista() {
         adapter = ProductoAdapter(
-            onClick = { producto ->
-                val intent = android.content.Intent(requireContext(), com.gregorio.tandemmg.DetalleProductoActivity::class.java)
-                intent.putExtra(com.gregorio.tandemmg.DetalleProductoActivity.EXTRA_ID, producto.id)
-                startActivity(intent)
-            },
-            onAgregar = { producto -> aviso("${producto.nombre} agregado al carrito") }
+            onClick = { producto -> abrirDetalle(producto) },
+            onAgregar = { producto -> agregarRapido(producto) },
+            onFavorito = { producto, esFavorito ->
+                aviso(
+                    if (esFavorito) "${producto.nombre} agregado a favoritos"
+                    else "${producto.nombre} quitado de favoritos"
+                )
+            }
         )
         // 2 columnas vertical, 4 en horizontal
         val horizontal = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         binding.rvProductos.layoutManager = GridLayoutManager(requireContext(), if (horizontal) 4 else 2)
         binding.rvProductos.adapter = adapter
         binding.rvProductos.isNestedScrollingEnabled = false
+    }
+
+    private fun abrirDetalle(producto: Producto) {
+        val intent = android.content.Intent(requireContext(), com.gregorio.tandemmg.DetalleProductoActivity::class.java)
+        intent.putExtra(com.gregorio.tandemmg.DetalleProductoActivity.EXTRA_ID, producto.id)
+        startActivity(intent)
+    }
+
+    /**
+     * Agregado rápido desde el catálogo: 1 pieza, con el primer color
+     * (si el producto tiene colores), sin texto y sin foto.
+     * Para elegir otro color o subir foto, el cliente entra al Detalle.
+     */
+    private fun agregarRapido(producto: Producto) {
+        val color = producto.colores.firstOrNull()
+        val item = ItemCarrito(
+            clave = "${producto.id}|${color?.nombre.orEmpty()}||",
+            productoId = producto.id,
+            nombre = producto.nombre,
+            imagenUrl = producto.imagenUrl,
+            precioUnitario = producto.precio + (color?.extra ?: 0.0),
+            cantidad = 1,
+            color = color?.nombre,
+            texto = "",
+            fotoUri = null
+        )
+        CarritoRepository.agregar(item)
+        aviso("${producto.nombre} agregado al carrito")
     }
 
     private fun observarViewModel() {
