@@ -104,6 +104,11 @@ class InicioFragment : Fragment(R.layout.fragment_inicio) {
     private fun aviso(texto: String) =
         Toast.makeText(requireContext(), texto, Toast.LENGTH_SHORT).show()
 
+    override fun onResume() {
+        super.onResume()
+        configurarSaludo()   // si el cliente acaba de iniciar sesión, ya sale su nombre
+    }
+
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null   // evita fugas de memoria con ViewBinding en Fragments

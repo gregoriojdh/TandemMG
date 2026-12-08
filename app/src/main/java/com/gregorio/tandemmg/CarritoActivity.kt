@@ -1,5 +1,7 @@
 package com.gregorio.tandemmg
 
+import android.content.Intent
+
 import android.os.Bundle
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -37,11 +39,17 @@ class CarritoActivity : AppCompatActivity() {
         binding.avisoInvitado.isVisible = FirebaseAuth.getInstance().currentUser == null
 
         binding.btnContinuar.setOnClickListener {
-            if (CarritoRepository.items.value.isNullOrEmpty()) {
-                aviso("Agrega al menos un producto")
-            } else {
-                // Siguiente paso: iniciar sesión y enviar el pedido por WhatsApp (HU-08)
-                aviso("Siguiente paso: confirmar y enviar el pedido")
+            when {
+                CarritoRepository.items.value.isNullOrEmpty() ->
+                    aviso("Agrega al menos un producto")
+
+                // Invitado: primero inicia sesión. El carrito se conserva.
+                FirebaseAuth.getInstance().currentUser == null -> {
+                    aviso("Inicia sesión para confirmar tu pedido")
+                    startActivity(Intent(this, LoginActivity::class.java))
+                }
+
+                else -> startActivity(Intent(this, CheckoutActivity::class.java))
             }
         }
 

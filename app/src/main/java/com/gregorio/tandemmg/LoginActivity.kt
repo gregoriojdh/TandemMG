@@ -1,87 +1,101 @@
 package com.gregorio.tandemmg
 
+import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
-import android.widget.Button
-import android.widget.TextView
+import android.text.InputType
+import android.util.Patterns
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import com.google.android.material.textfield.TextInputEditText
-import com.google.android.material.textfield.TextInputLayout
 import com.google.firebase.auth.FirebaseAuth
+import com.gregorio.tandemmg.databinding.ActivityLoginBinding
 
 class LoginActivity : AppCompatActivity() {
 
-    private lateinit var tilEmail: TextInputLayout
-    private lateinit var tilPassword: TextInputLayout
-    private lateinit var etEmail: TextInputEditText
-    private lateinit var etPassword: TextInputEditText
-    private lateinit var btnLogin: Button
-    private lateinit var tvGoToRegister: TextView
-    private lateinit var auth: FirebaseAuth
+    private lateinit var binding: ActivityLoginBinding
+    private val auth = FirebaseAuth.getInstance()
+    private var contrasenaVisible = false
+
+    // Si el cliente crea su cuenta desde aquí, al volver cerramos el Login también
+    private val abrirRegistro =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { resultado ->
+            if (resultado.resultCode == Activity.RESULT_OK) finish()
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_login)
+        binding = ActivityLoginBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
-        auth = FirebaseAuth.getInstance()
-
+        // Si ya tiene sesión, no tiene nada que hacer aquí
         if (auth.currentUser != null) {
-            startActivity(Intent(this, MainActivity::class.java))
             finish()
             return
         }
 
-        tilEmail = findViewById(R.id.tilEmail)
-        tilPassword = findViewById(R.id.tilPassword)
-        etEmail = findViewById(R.id.etEmail)
-        etPassword = findViewById(R.id.etPassword)
-        btnLogin = findViewById(R.id.btnLogin)
-        tvGoToRegister = findViewById(R.id.tvGoToRegister)
-
-        btnLogin.setOnClickListener {
-            iniciarSesion()
+        binding.btnAtras.setOnClickListener { finish() }
+        binding.tvInvitado.setOnClickListener { finish() }
+        binding.tvIrRegistro.setOnClickListener {
+            abrirRegistro.launch(Intent(this, RegisterActivity::class.java))
         }
+        binding.btnOjo.setOnClickListener { alternarContrasena() }
+        binding.tvOlvide.setOnClickListener { recuperarContrasena() }
+        binding.btnIniciar.setOnClickListener { iniciarSesion() }
+    }
 
-        tvGoToRegister.setOnClickListener {
-            startActivity(Intent(this, RegisterActivity::class.java))
+    private fun alternarContrasena() {
+        contrasenaVisible = !contrasenaVisible
+        binding.etContrasena.inputType = if (contrasenaVisible) {
+            InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+        } else {
+            InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
         }
+        binding.etContrasena.setSelection(binding.etContrasena.text.length)
+        binding.btnOjo.setImageResource(if (contrasenaVisible) R.drawable.ic_ojo_cerrado else R.drawable.ic_ojo)
     }
 
     private fun iniciarSesion() {
-        val email = etEmail.text.toString().trim()
-        val password = etPassword.text.toString().trim()
+        val correo = binding.etCorreo.text.toString().trim()
+        val contrasena = binding.etContrasena.text.toString()
 
-        tilEmail.error = null
-        tilPassword.error = null
-
-        if (email.isEmpty()) {
-            tilEmail.error = "Ingresa tu correo"
+        if (!Patterns.EMAIL_ADDRESS.matcher(correo).matches()) {
+            binding.etCorreo.error = "Correo no válido"
+            return
+        }
+        if (contrasena.isEmpty()) {
+            binding.etContrasena.error = "Escribe tu contraseña"
             return
         }
 
-        if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-            tilEmail.error = "Correo no válido"
-            return
-        }
+        binding.btnIniciar.isEnabled = false
+        binding.btnIniciar.text = "Iniciando sesión…"
 
-        if (password.isEmpty() || password.length < 6) {
-            tilPassword.error = "Mínimo 6 caracteres"
-            return
-        }
-
-        btnLogin.isEnabled = false
-        btnLogin.text = "Iniciando sesión..."
-
-        auth.signInWithEmailAndPassword(email, password)
+        auth.signInWithEmailAndPassword(correo, contrasena)
             .addOnSuccessListener {
-                startActivity(Intent(this, MainActivity::class.java))
-                finish()
+                aviso("¡Bienvenido de nuevo!")
+                finish()   // regresa al carrito (o a donde venía), ya con sesión
             }
-            .addOnFailureListener { e ->
-                btnLogin.isEnabled = true
-                btnLogin.text = "Iniciar sesión"
-                Toast.makeText(this, "Error: ${e.message}", Toast.LENGTH_LONG).show()
+            .addOnFailureListener {
+                binding.btnIniciar.isEnabled = true
+                binding.btnIniciar.text = "Iniciar sesión"
+                // Mensaje genérico: no revelamos si el correo existe o no
+                aviso("Correo o contraseña incorrectos")
             }
     }
+
+    /** HU-05: Firebase envía un enlace para crear una nueva contraseña */
+    private fun recuperarContrasena() {
+        val correo = binding.etCorreo.text.toString().trim()
+        if (!Patterns.EMAIL_ADDRESS.matcher(correo).matches()) {
+            binding.etCorreo.error = "Escribe aquí tu correo y vuelve a tocar el enlace"
+            binding.etCorreo.requestFocus()
+            return
+        }
+        auth.sendPasswordResetEmail(correo)
+            .addOnSuccessListener { aviso("Te enviamos un enlace a $correo para crear una nueva contraseña") }
+            .addOnFailureListener { aviso("No pudimos enviar el enlace. Revisa el correo.") }
+    }
+
+    private fun aviso(texto: String) = Toast.makeText(this, texto, Toast.LENGTH_LONG).show()
 }
