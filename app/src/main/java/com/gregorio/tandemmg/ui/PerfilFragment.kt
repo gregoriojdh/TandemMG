@@ -48,8 +48,12 @@ class PerfilFragment : Fragment(R.layout.fragment_perfil) {
         binding.btnCrearCuenta.setOnClickListener {
             startActivity(Intent(requireContext(), RegisterActivity::class.java))
         }
-        binding.filaPedidos.setOnClickListener { aviso("Mis pedidos: próximamente") }
-        binding.filaFavoritos.setOnClickListener { aviso("Mis favoritos: próximamente") }
+        binding.filaPedidos.setOnClickListener {
+            (activity as? com.gregorio.tandemmg.MainActivity)?.irAPedidos()
+        }
+        binding.filaFavoritos.setOnClickListener {
+            startActivity(Intent(requireContext(), com.gregorio.tandemmg.FavoritosActivity::class.java))
+        }
         binding.filaContacto.setOnClickListener { abrirWhatsApp() }
         binding.filaLegal.setOnClickListener { elegirDocumentoLegal() }
         binding.btnCerrarSesion.setOnClickListener { confirmarCierre() }

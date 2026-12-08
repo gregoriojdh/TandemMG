@@ -30,10 +30,7 @@ class MainActivity : AppCompatActivity() {
 
         binding.navInicio.setOnClickListener { irAInicio() }
         binding.navBuscar.setOnClickListener { irABuscar() }
-        binding.navPedidos.setOnClickListener {
-            mostrar(PedidosFragment())
-            marcar(binding.icPedidos, binding.txtPedidos)
-        }
+        binding.navPedidos.setOnClickListener { irAPedidos() }
         binding.navPerfil.setOnClickListener {
             mostrar(PerfilFragment())
             marcar(binding.icPerfil, binding.txtPerfil)
@@ -60,6 +57,12 @@ class MainActivity : AppCompatActivity() {
     fun irABuscar() {
         mostrar(BuscarFragment())
         marcar(binding.icBuscar, binding.txtBuscar)
+    }
+
+    /** La usa la barra de abajo y también "Mis pedidos" en Perfil */
+    fun irAPedidos() {
+        mostrar(PedidosFragment())
+        marcar(binding.icPedidos, binding.txtPedidos)
     }
 
     private fun mostrar(fragment: Fragment) {
