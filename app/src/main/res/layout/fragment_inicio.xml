@@ -69,8 +69,7 @@
                 android:layout_height="44dp"
                 android:background="@drawable/bg_circulo_borde"
                 android:clickable="true"
-                android:focusable="true"
-                android:foreground="?attr/selectableItemBackgroundBorderless">
+                android:focusable="true">
 
                 <ImageView
                     android:layout_width="22dp"
