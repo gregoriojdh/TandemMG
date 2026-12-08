@@ -107,7 +107,7 @@ class PerfilFragment : Fragment(R.layout.fragment_perfil) {
                 }
             }
 
-        db.collection("pedidos").whereEqualTo("uid", uid).get()
+        db.collection("pedidos").whereEqualTo("clienteId", uid).get()
             .addOnSuccessListener { resultado ->
                 if (_binding == null) return@addOnSuccessListener
                 binding.tvNumPedidos.text = resultado.size().toString()

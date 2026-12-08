@@ -3,9 +3,10 @@ package com.gregorio.tandemmg.data
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.gregorio.tandemmg.model.ItemCarrito
+import com.gregorio.tandemmg.model.Pedido
 
 /**
- * Guarda los pedidos en la colección "pedidos" de Firestore.
+ * Guarda y lee los pedidos de la colección "pedidos" de Firestore.
  * Así el administrador puede verlos y cambiar su estado después (HU-13).
  */
 class PedidoRepository {
@@ -52,6 +53,27 @@ class PedidoRepository {
         db.collection("pedidos")
             .add(pedido)
             .addOnSuccessListener { ref -> onListo(ref.id) }
+            .addOnFailureListener { e -> onError(e) }
+    }
+
+    /**
+     * Pedidos de un cliente (HU-09). Ordenamos en la app y no con orderBy(),
+     * porque whereEqualTo + orderBy obligaría a crear un índice en Firestore.
+     */
+    fun obtenerPedidosDe(
+        clienteId: String,
+        onListo: (List<Pedido>) -> Unit,
+        onError: (Exception) -> Unit
+    ) {
+        db.collection("pedidos")
+            .whereEqualTo("clienteId", clienteId)
+            .get()
+            .addOnSuccessListener { resultado ->
+                val lista = resultado.documents.mapNotNull { doc ->
+                    try { doc.toObject(Pedido::class.java) } catch (e: Exception) { null }
+                }.sortedByDescending { it.fecha?.time ?: Long.MAX_VALUE }   // el más nuevo primero
+                onListo(lista)
+            }
             .addOnFailureListener { e -> onError(e) }
     }
 }

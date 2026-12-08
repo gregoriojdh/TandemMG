@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp"
+    android:clickable="true"
+    android:focusable="true"
+    app:cardBackgroundColor="@android:color/white"
+    app:cardCornerRadius="18dp"
+    app:cardElevation="0dp"
+    app:strokeColor="@color/tandem_borde"
+    app:strokeWidth="1dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="14dp">
+
+        <!-- Fila superior: ícono, nombre y total -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:id="@+id/ivIcono"
+                android:layout_width="52dp"
+                android:layout_height="52dp"
+                android:background="@drawable/bg_cuadro_rosa"
+                android:contentDescription="@null"
+                android:padding="13dp"
+                android:src="@drawable/ic_regalo"
+                app:tint="@color/tandem_frambuesa" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvProducto"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:fontFamily="@font/jakarta_bold"
+                    android:maxLines="1"
+                    android:text="Taza personalizada ×2"
+                    android:textColor="@color/tandem_ciruela"
+                    android:textSize="15sp" />
+
+                <TextView
+                    android:id="@+id/tvDetalle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/jakarta_regular"
+                    android:text="y 1 producto más · #A7F3"
+                    android:textColor="@color/tandem_texto_suave"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvTotal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/jakarta_extrabold"
+                android:text="$440"
+                android:textColor="@color/tandem_frambuesa"
+                android:textSize="16sp" />
+        </LinearLayout>
+
+        <!-- Barra de 3 pasos -->
+        <LinearLayout
+            android:id="@+id/barraPasos"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:id="@+id/punto1"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:contentDescription="@null"
+                android:padding="3dp" />
+
+            <View
+                android:id="@+id/linea1"
+                android:layout_width="0dp"
+                android:layout_height="3dp"
+                android:layout_marginHorizontal="4dp"
+                android:layout_weight="1" />
+
+            <ImageView
+                android:id="@+id/punto2"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:contentDescription="@null"
+                android:padding="3dp" />
+
+            <View
+                android:id="@+id/linea2"
+                android:layout_width="0dp"
+                android:layout_height="3dp"
+                android:layout_marginHorizontal="4dp"
+                android:layout_weight="1" />
+
+            <ImageView
+                android:id="@+id/punto3"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:contentDescription="@null"
+                android:padding="3dp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/etiquetasPasos"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvPaso1"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="@font/jakarta_regular"
+                android:gravity="start"
+                android:text="Recibido"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/tvPaso2"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="@font/jakarta_regular"
+                android:gravity="center"
+                android:text="En preparación"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/tvPaso3"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="@font/jakarta_regular"
+                android:gravity="end"
+                android:text="Entregado"
+                android:textSize="11sp" />
+        </LinearLayout>
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

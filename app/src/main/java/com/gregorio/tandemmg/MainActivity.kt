@@ -12,6 +12,7 @@ import androidx.fragment.app.Fragment
 import com.gregorio.tandemmg.data.CarritoRepository
 import com.gregorio.tandemmg.databinding.ActivityMainBinding
 import com.gregorio.tandemmg.ui.InicioFragment
+import com.gregorio.tandemmg.ui.PedidosFragment
 import com.gregorio.tandemmg.ui.PerfilFragment
 
 class MainActivity : AppCompatActivity() {
@@ -27,12 +28,12 @@ class MainActivity : AppCompatActivity() {
         if (savedInstanceState == null) mostrar(InicioFragment())
         marcar(binding.icInicio, binding.txtInicio)
 
-        binding.navInicio.setOnClickListener {
-            mostrar(InicioFragment())
-            marcar(binding.icInicio, binding.txtInicio)
-        }
+        binding.navInicio.setOnClickListener { irAInicio() }
         binding.navBuscar.setOnClickListener { proximamente("Buscar") }
-        binding.navPedidos.setOnClickListener { proximamente("Pedidos") }
+        binding.navPedidos.setOnClickListener {
+            mostrar(PedidosFragment())
+            marcar(binding.icPedidos, binding.txtPedidos)
+        }
         binding.navPerfil.setOnClickListener {
             mostrar(PerfilFragment())
             marcar(binding.icPerfil, binding.txtPerfil)
@@ -47,6 +48,12 @@ class MainActivity : AppCompatActivity() {
             binding.tvBadgeCarrito.isVisible = piezas > 0
             binding.tvBadgeCarrito.text = if (piezas > 9) "9+" else piezas.toString()
         }
+    }
+
+    /** La usa la barra de abajo y también Pedidos ("Ver catálogo") para regresar a Inicio */
+    fun irAInicio() {
+        mostrar(InicioFragment())
+        marcar(binding.icInicio, binding.txtInicio)
     }
 
     private fun mostrar(fragment: Fragment) {
