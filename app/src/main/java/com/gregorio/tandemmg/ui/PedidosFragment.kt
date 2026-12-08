@@ -1,5 +1,6 @@
 package com.gregorio.tandemmg.ui
 
+import com.gregorio.tandemmg.DetallePedidoActivity
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
@@ -34,7 +35,9 @@ class PedidosFragment : Fragment(R.layout.fragment_pedidos) {
         _binding = FragmentPedidosBinding.bind(view)
 
         adapter = PedidoAdapter { pedido ->
-            Toast.makeText(requireContext(), "Detalle de #${pedido.numeroCorto}: próximamente", Toast.LENGTH_SHORT).show()
+            val intent = Intent(requireContext(), DetallePedidoActivity::class.java)
+            intent.putExtra(DetallePedidoActivity.EXTRA_ID, pedido.id)
+            startActivity(intent)
         }
         binding.rvPedidos.layoutManager = LinearLayoutManager(requireContext())
         binding.rvPedidos.adapter = adapter

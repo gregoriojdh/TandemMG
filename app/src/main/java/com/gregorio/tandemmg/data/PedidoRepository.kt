@@ -76,4 +76,19 @@ class PedidoRepository {
             }
             .addOnFailureListener { e -> onError(e) }
     }
+
+    /** Un solo pedido por su id (pantalla de detalle). */
+    fun obtenerPedido(
+        id: String,
+        onListo: (Pedido?) -> Unit,
+        onError: (Exception) -> Unit
+    ) {
+        db.collection("pedidos").document(id)
+            .get()
+            .addOnSuccessListener { doc ->
+                val pedido = try { doc.toObject(Pedido::class.java) } catch (e: Exception) { null }
+                onListo(pedido)
+            }
+            .addOnFailureListener { e -> onError(e) }
+    }
 }
