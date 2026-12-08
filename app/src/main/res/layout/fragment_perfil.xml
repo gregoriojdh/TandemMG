@@ -438,22 +438,36 @@
         </com.google.android.material.card.MaterialCardView>
 
         <!-- ===== Cerrar sesión ===== -->
-        <TextView
+        <!-- ===== Cerrar sesión ===== -->
+        <LinearLayout
             android:id="@+id/btnCerrarSesion"
             android:layout_width="match_parent"
             android:layout_height="52dp"
             android:layout_marginHorizontal="16dp"
             android:layout_marginTop="16dp"
             android:background="@drawable/bg_boton_borde_frambuesa"
-            android:drawablePadding="8dp"
-            android:fontFamily="@font/jakarta_bold"
+            android:clickable="true"
+            android:focusable="true"
             android:gravity="center"
-            android:paddingHorizontal="100dp"
-            android:text="Cerrar sesión"
-            android:textColor="@color/tandem_frambuesa"
-            android:textSize="15sp"
-            app:drawableStartCompat="@drawable/ic_salir"
-            app:drawableTint="@color/tandem_frambuesa" />
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_salir"
+                app:tint="@color/tandem_frambuesa" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:fontFamily="@font/jakarta_bold"
+                android:maxLines="1"
+                android:text="Cerrar sesión"
+                android:textColor="@color/tandem_frambuesa"
+                android:textSize="15sp" />
+        </LinearLayout>
 
     </LinearLayout>
 </ScrollView>
