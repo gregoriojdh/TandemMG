@@ -4,13 +4,13 @@ import android.content.Intent
 import android.os.Bundle
 import android.widget.ImageView
 import android.widget.TextView
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import com.gregorio.tandemmg.data.CarritoRepository
 import com.gregorio.tandemmg.databinding.ActivityMainBinding
+import com.gregorio.tandemmg.ui.BuscarFragment
 import com.gregorio.tandemmg.ui.InicioFragment
 import com.gregorio.tandemmg.ui.PedidosFragment
 import com.gregorio.tandemmg.ui.PerfilFragment
@@ -29,7 +29,7 @@ class MainActivity : AppCompatActivity() {
         marcar(binding.icInicio, binding.txtInicio)
 
         binding.navInicio.setOnClickListener { irAInicio() }
-        binding.navBuscar.setOnClickListener { proximamente("Buscar") }
+        binding.navBuscar.setOnClickListener { irABuscar() }
         binding.navPedidos.setOnClickListener {
             mostrar(PedidosFragment())
             marcar(binding.icPedidos, binding.txtPedidos)
@@ -56,6 +56,12 @@ class MainActivity : AppCompatActivity() {
         marcar(binding.icInicio, binding.txtInicio)
     }
 
+    /** La usa la barra de abajo y también la barra de búsqueda de Inicio */
+    fun irABuscar() {
+        mostrar(BuscarFragment())
+        marcar(binding.icBuscar, binding.txtBuscar)
+    }
+
     private fun mostrar(fragment: Fragment) {
         supportFragmentManager.beginTransaction()
             .replace(R.id.contenedor, fragment)
@@ -78,7 +84,4 @@ class MainActivity : AppCompatActivity() {
         icono.setColorFilter(activo)
         texto.setTextColor(activo)
     }
-
-    private fun proximamente(seccion: String) =
-        Toast.makeText(this, "$seccion: próximamente", Toast.LENGTH_SHORT).show()
 }

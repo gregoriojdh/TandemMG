@@ -39,7 +39,7 @@ class InicioFragment : Fragment(R.layout.fragment_inicio) {
             binding.scroll.smoothScrollTo(0, binding.encabezadoProductos.top)
         }
         binding.tvVerTodo.setOnClickListener { viewModel.filtrar(CatalogoViewModel.TODOS) }
-        binding.barraBusqueda.setOnClickListener { aviso("Buscar: próximamente") }
+        binding.barraBusqueda.setOnClickListener { (activity as? com.gregorio.tandemmg.MainActivity)?.irABuscar() }
         binding.tvError.setOnClickListener { viewModel.cargarProductos() }
     }
 
