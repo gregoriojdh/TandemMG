@@ -186,6 +186,7 @@ class PerfilFragment : Fragment(R.layout.fragment_perfil) {
             .setNegativeButton("Cancelar", null)
             .setPositiveButton("Salir") { _, _ ->
                 auth.signOut()
+                FavoritosRepository.sincronizar()   // limpia los corazones de esta cuenta
                 aviso("Sesión cerrada")
                 mostrarEstado()
             }

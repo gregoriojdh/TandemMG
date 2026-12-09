@@ -47,6 +47,12 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    // Al volver de Login, Registro o de otra app: cargamos los favoritos de la cuenta actual
+    override fun onResume() {
+        super.onResume()
+        com.gregorio.tandemmg.data.FavoritosRepository.sincronizar()
+    }
+
     /** La usa la barra de abajo y también Pedidos ("Ver catálogo") para regresar a Inicio */
     fun irAInicio() {
         mostrar(InicioFragment())
