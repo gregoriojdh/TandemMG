@@ -64,14 +64,28 @@ class DetallePedidoActivity : AppCompatActivity() {
             ?: "Hecho hace un momento"
 
         // --- Línea de tiempo ---
-        binding.tvPasoSub3.text =
-            if (pedido.entregado) "¡Listo! Esperamos que le encante"
-            else "Fecha deseada: ${pedido.fechaDeseada}"
-        pintarPaso(binding.ivPaso1, binding.tvPasoTitulo1, 1, pedido.paso)
-        pintarPaso(binding.ivPaso2, binding.tvPasoTitulo2, 2, pedido.paso)
-        pintarPaso(binding.ivPaso3, binding.tvPasoTitulo3, 3, pedido.paso)
-        pintarLinea(binding.lineaPaso1, pedido.paso >= 2)
-        pintarLinea(binding.lineaPaso2, pedido.paso >= 3)
+        // Si se canceló, se ve como "Recibido" y el último paso cambia a "Cancelado" en rojo
+        val pasoVisual = if (pedido.cancelado) 1 else pedido.paso
+        pintarPaso(binding.ivPaso1, binding.tvPasoTitulo1, 1, pasoVisual)
+        pintarPaso(binding.ivPaso2, binding.tvPasoTitulo2, 2, pasoVisual)
+        pintarPaso(binding.ivPaso3, binding.tvPasoTitulo3, 3, pasoVisual)
+        pintarLinea(binding.lineaPaso1, pasoVisual >= 2)
+        pintarLinea(binding.lineaPaso2, pasoVisual >= 3)
+
+        if (pedido.cancelado) {
+            binding.tvPasoTitulo3.text = "Cancelado"
+            binding.tvPasoTitulo3.setTextColor(ContextCompat.getColor(this, R.color.tandem_rojo))
+            binding.tvPasoTitulo3.typeface = ResourcesCompat.getFont(this, R.font.jakarta_bold)
+            binding.tvPasoSub3.text = "Este pedido fue cancelado. Escríbenos si tienes dudas."
+            binding.ivPaso3.setBackgroundResource(R.drawable.bg_paso_cancelado)
+            binding.ivPaso3.setImageResource(R.drawable.ic_cerrar)
+            binding.ivPaso3.setColorFilter(ContextCompat.getColor(this, android.R.color.white))
+        } else {
+            binding.tvPasoTitulo3.text = "Entregado"
+            binding.tvPasoSub3.text =
+                if (pedido.entregado) "¡Listo! Esperamos que le encante"
+                else "Fecha deseada: ${pedido.fechaDeseada}"
+        }
 
         // --- Desglose: una fila por producto ---
         binding.contenedorProductos.removeAllViews()

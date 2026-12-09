@@ -1,6 +1,5 @@
 package com.gregorio.tandemmg.ui
 
-import com.gregorio.tandemmg.DetallePedidoActivity
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
@@ -9,6 +8,7 @@ import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.firebase.auth.FirebaseAuth
+import com.gregorio.tandemmg.DetallePedidoActivity
 import com.gregorio.tandemmg.LoginActivity
 import com.gregorio.tandemmg.MainActivity
 import com.gregorio.tandemmg.R
@@ -73,16 +73,15 @@ class PedidosFragment : Fragment(R.layout.fragment_pedidos) {
     private fun mostrarLista(lista: List<Pedido>) {
         binding.estadoVacio.isVisible = false
         binding.rvPedidos.isVisible = true
-        binding.encabezado.isVisible = true
         adapter.submitList(lista)
 
-        val enCurso = lista.count { !it.entregado }
+        val enCurso = lista.count { !it.terminado }
         binding.tvResumen.text =
             "${lista.size} pedido${if (lista.size != 1) "s" else ""} · $enCurso en curso"
 
-        // Próxima entrega: la fechaDeseada más cercana (de hoy en adelante) de los pedidos no entregados
+        // Próxima entrega: la fechaDeseada más cercana (de hoy en adelante) de los pedidos en curso
         val hoy = inicioDeHoy()
-        val proxima = lista.filter { !it.entregado }
+        val proxima = lista.filter { !it.terminado }
             .mapNotNull { leerFecha(it.fechaDeseada) }
             .filter { !it.before(hoy) }
             .minOrNull()
@@ -92,23 +91,14 @@ class PedidosFragment : Fragment(R.layout.fragment_pedidos) {
             binding.tvProximaFecha.text = SimpleDateFormat("EEEE d 'de' MMMM", mx)
                 .format(proxima).replaceFirstChar { it.uppercase() }
         }
-
-        // post{}: espera a que el encabezado ya esté dibujado para medir su altura real
-        binding.encabezado.post {
-            if (_binding == null) return@post
-            binding.rvPedidos.setPadding(
-                binding.rvPedidos.paddingLeft,
-                binding.encabezado.height + dp(4),
-                binding.rvPedidos.paddingRight,
-                binding.rvPedidos.paddingBottom
-            )
-        }
+        ajustarEspacioLista()
     }
 
     private fun mostrarVacio(invitado: Boolean) {
         binding.rvPedidos.isVisible = false
-        binding.encabezado.isVisible = false
+        binding.cardProxima.isVisible = false
         binding.estadoVacio.isVisible = true
+        binding.tvResumen.text = "Sigue el estado de tus regalos"
 
         if (invitado) {
             binding.ivVacio.setImageResource(R.drawable.ic_candado)
@@ -124,6 +114,19 @@ class PedidosFragment : Fragment(R.layout.fragment_pedidos) {
             binding.tvVacioMensaje.text = "Elige un regalo del catálogo y aquí verás cómo va."
             binding.btnVacio.text = "Ver catálogo"
             binding.btnVacio.setOnClickListener { (activity as? MainActivity)?.irAInicio() }
+        }
+    }
+
+    /** post{}: espera a que el encabezado esté dibujado para medir su altura real */
+    private fun ajustarEspacioLista() {
+        binding.encabezado.post {
+            if (_binding == null) return@post
+            binding.rvPedidos.setPadding(
+                binding.rvPedidos.paddingLeft,
+                binding.encabezado.height + dp(12),
+                binding.rvPedidos.paddingRight,
+                binding.rvPedidos.paddingBottom
+            )
         }
     }
 

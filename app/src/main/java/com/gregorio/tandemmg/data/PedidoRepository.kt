@@ -7,7 +7,7 @@ import com.gregorio.tandemmg.model.Pedido
 
 /**
  * Guarda y lee los pedidos de la colección "pedidos" de Firestore.
- * Así el administrador puede verlos y cambiar su estado después (HU-13).
+ * El panel de administrador usa obtenerTodos() y cambiarEstado() (HU-13).
  */
 class PedidoRepository {
 
@@ -30,6 +30,7 @@ class PedidoRepository {
             mapOf(
                 "productoId" to it.productoId,
                 "nombre" to it.nombre,
+                "imagenUrl" to it.imagenUrl,          // NUEVO: para mostrar la foto en Pedidos
                 "cantidad" to it.cantidad,
                 "precioUnitario" to it.precioUnitario,
                 "color" to it.color,
@@ -47,7 +48,7 @@ class PedidoRepository {
             "fechaDeseada" to fechaDeseada,
             "productos" to productos,
             "total" to total,
-            "estado" to "Recibido",
+            "estado" to Pedido.RECIBIDO,
             "fecha" to FieldValue.serverTimestamp()   // la hora la pone el servidor
         )
         db.collection("pedidos")
@@ -68,12 +69,18 @@ class PedidoRepository {
         db.collection("pedidos")
             .whereEqualTo("clienteId", clienteId)
             .get()
-            .addOnSuccessListener { resultado ->
-                val lista = resultado.documents.mapNotNull { doc ->
-                    try { doc.toObject(Pedido::class.java) } catch (e: Exception) { null }
-                }.sortedByDescending { it.fecha?.time ?: Long.MAX_VALUE }   // el más nuevo primero
-                onListo(lista)
-            }
+            .addOnSuccessListener { resultado -> onListo(convertir(resultado.documents)) }
+            .addOnFailureListener { e -> onError(e) }
+    }
+
+    /** TODOS los pedidos (solo el administrador; las reglas de seguridad lo exigen). */
+    fun obtenerTodos(
+        onListo: (List<Pedido>) -> Unit,
+        onError: (Exception) -> Unit
+    ) {
+        db.collection("pedidos")
+            .get()
+            .addOnSuccessListener { resultado -> onListo(convertir(resultado.documents)) }
             .addOnFailureListener { e -> onError(e) }
     }
 
@@ -91,4 +98,28 @@ class PedidoRepository {
             }
             .addOnFailureListener { e -> onError(e) }
     }
+
+    /** El administrador cambia el estado: Recibido → En preparación → Entregado (o Cancelado). */
+    fun cambiarEstado(
+        id: String,
+        nuevoEstado: String,
+        onListo: () -> Unit,
+        onError: (Exception) -> Unit
+    ) {
+        db.collection("pedidos").document(id)
+            .update(
+                mapOf(
+                    "estado" to nuevoEstado,
+                    "actualizado" to FieldValue.serverTimestamp()
+                )
+            )
+            .addOnSuccessListener { onListo() }
+            .addOnFailureListener { e -> onError(e) }
+    }
+
+    /** Convierte documentos en Pedidos, salta los dañados y ordena del más nuevo al más viejo. */
+    private fun convertir(docs: List<com.google.firebase.firestore.DocumentSnapshot>): List<Pedido> =
+        docs.mapNotNull { doc ->
+            try { doc.toObject(Pedido::class.java) } catch (e: Exception) { null }
+        }.sortedByDescending { it.fecha?.time ?: Long.MAX_VALUE }
 }

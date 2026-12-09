@@ -1,5 +1,6 @@
 package com.gregorio.tandemmg
 
+import android.content.res.ColorStateList
 import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -99,29 +100,33 @@ class NotificacionesActivity : AppCompatActivity() {
             val esNuevo = p.id in nuevos
 
             // Texto, ícono y color según el paso del pedido
-            when (p.paso) {
+            // Texto, ícono y color según el estado del pedido
+            val (icono, fondo, color) = when (p.paso) {
+                0 -> {
+                    b.tvTitulo.text = "Tu pedido #${p.numeroCorto} fue cancelado"
+                    b.tvMensaje.text = "Escríbenos por WhatsApp si tienes dudas"
+                    Triple(R.drawable.ic_cerrar, R.drawable.bg_circulo_rojo, R.color.tandem_rojo)
+                }
                 3 -> {
                     b.tvTitulo.text = "Tu pedido #${p.numeroCorto} fue entregado"
                     b.tvMensaje.text = "¡Esperamos que le encante!"
-                    b.ivIcono.setImageResource(R.drawable.ic_check)
-                    b.ivIcono.setBackgroundResource(R.drawable.bg_circulo_verde)
-                    b.ivIcono.setColorFilter(ContextCompat.getColor(ctx, R.color.tandem_verde))
+                    Triple(R.drawable.ic_check, R.drawable.bg_circulo_verde, R.color.tandem_verde)
                 }
                 2 -> {
                     b.tvTitulo.text = "Tu pedido #${p.numeroCorto} está en preparación"
                     b.tvMensaje.text = "Estamos haciendo tu regalo"
-                    b.ivIcono.setImageResource(R.drawable.ic_pedidos)
-                    b.ivIcono.setBackgroundResource(R.drawable.bg_circulo_lila)
-                    b.ivIcono.setColorFilter(ContextCompat.getColor(ctx, R.color.tandem_lila_texto))
+                    Triple(R.drawable.ic_pedidos, R.drawable.bg_circulo_lila, R.color.tandem_lila_texto)
                 }
                 else -> {
                     b.tvTitulo.text = "Recibimos tu pedido #${p.numeroCorto}"
                     b.tvMensaje.text = "Te confirmaremos por WhatsApp"
-                    b.ivIcono.setImageResource(R.drawable.ic_regalo)
-                    b.ivIcono.setBackgroundResource(R.drawable.bg_circulo_rosa)
-                    b.ivIcono.setColorFilter(ContextCompat.getColor(ctx, R.color.tandem_frambuesa))
+                    Triple(R.drawable.ic_regalo, R.drawable.bg_circulo_rosa, R.color.tandem_frambuesa)
                 }
             }
+            b.ivIcono.setImageResource(icono)
+            b.ivIcono.setBackgroundResource(fondo)
+            // imageTintList (y no setColorFilter) para reemplazar el app:tint del XML
+            b.ivIcono.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, color))
 
             b.tvFecha.text = p.fecha?.let { SimpleDateFormat("d MMM yyyy", Locale("es", "MX")).format(it) } ?: "Hace un momento"
             b.tvNuevo.isVisible = esNuevo

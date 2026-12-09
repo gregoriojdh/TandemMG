@@ -1,14 +1,20 @@
 package com.gregorio.tandemmg.ui
 
+import android.content.res.ColorStateList
+import android.graphics.Paint
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.content.ContextCompat
+import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
+import com.bumptech.glide.load.resource.bitmap.CenterCrop
+import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.gregorio.tandemmg.R
 import com.gregorio.tandemmg.databinding.ItemPedidoBinding
 import com.gregorio.tandemmg.model.Pedido
@@ -32,26 +38,62 @@ class PedidoAdapter(
         b.tvProducto.text = pedido.productoPrincipal
         b.tvTotal.text = String.format(Locale("es", "MX"), "$%,.0f", pedido.total)
 
+        // ---- Foto del producto (o ícono si es un pedido viejo sin foto) ----
+        mostrarImagen(b.ivIcono, pedido)
+
+        // ---- Texto de abajo y colores según el estado ----
         val extra = if (pedido.productosExtra > 0)
             "y ${pedido.productosExtra} producto${if (pedido.productosExtra > 1) "s" else ""} más · "
         else "${pedido.entregaTexto} · "
-        b.tvDetalle.text = if (pedido.entregado) "Entregado · #${pedido.numeroCorto}"
-        else "$extra#${pedido.numeroCorto}"
-        b.tvDetalle.setTextColor(ContextCompat.getColor(ctx,
-            if (pedido.entregado) R.color.tandem_verde else R.color.tandem_texto_suave))
 
-        // Pedido entregado: tarjeta compacta (sin barra) y total en gris
-        b.barraPasos.isVisible = !pedido.entregado
-        b.etiquetasPasos.isVisible = !pedido.entregado
+        val (textoDetalle, colorDetalle) = when {
+            pedido.cancelado -> "Cancelado · #${pedido.numeroCorto}" to R.color.tandem_rojo
+            pedido.entregado -> "Entregado · #${pedido.numeroCorto}" to R.color.tandem_verde
+            else -> "$extra#${pedido.numeroCorto}" to R.color.tandem_texto_suave
+        }
+        b.tvDetalle.text = textoDetalle
+        b.tvDetalle.setTextColor(ContextCompat.getColor(ctx, colorDetalle))
+
+        // Total: gris si ya terminó; tachado si se canceló
         b.tvTotal.setTextColor(ContextCompat.getColor(ctx,
-            if (pedido.entregado) R.color.tandem_texto_suave else R.color.tandem_frambuesa))
-        b.ivIcono.setBackgroundResource(if (pedido.entregado) R.drawable.bg_circulo_verde else R.drawable.bg_cuadro_rosa)
-        b.ivIcono.setColorFilter(ContextCompat.getColor(ctx,
-            if (pedido.entregado) R.color.tandem_verde else R.color.tandem_frambuesa))
+            if (pedido.terminado) R.color.tandem_texto_suave else R.color.tandem_frambuesa))
+        b.tvTotal.paintFlags = if (pedido.cancelado)
+            b.tvTotal.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
+        else
+            b.tvTotal.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
 
-        if (!pedido.entregado) pintarPasos(b, pedido.paso)
+        // Barra de pasos solo mientras el pedido está en curso
+        b.barraPasos.isVisible = !pedido.terminado
+        b.etiquetasPasos.isVisible = !pedido.terminado
+        if (!pedido.terminado) pintarPasos(b, pedido.paso)
 
         b.root.setOnClickListener { onClick(pedido) }
+    }
+
+    /** Foto con esquinas redondeadas; si no hay, ícono de regalo. */
+    /** Foto con esquinas redondeadas; si no hay, ícono de regalo. */
+    private fun mostrarImagen(iv: ImageView, pedido: Pedido) {
+        val ctx = iv.context
+        if (pedido.imagenPrincipal.isNotBlank()) {
+            // Quitamos el tinte del XML (app:tint), si no, la foto sale de un solo color
+            iv.imageTintList = null
+            iv.setPadding(0, 0, 0, 0)
+            val radio = (14 * ctx.resources.displayMetrics.density).toInt()
+            Glide.with(iv)
+                .load(pedido.imagenPrincipal)
+                .transform(CenterCrop(), RoundedCorners(radio))
+                .placeholder(R.drawable.ic_regalo)
+                .into(iv)
+        } else {
+            Glide.with(iv).clear(iv)   // importante: la fila pudo traer la foto de otro pedido
+            val p = (13 * ctx.resources.displayMetrics.density).toInt()
+            iv.setPadding(p, p, p, p)
+            iv.setImageResource(R.drawable.ic_regalo)
+            // El ícono sí lleva tinte: rojo si se canceló, frambuesa si no
+            iv.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx,
+                if (pedido.cancelado) R.color.tandem_rojo else R.color.tandem_frambuesa))
+        }
+        iv.setBackgroundResource(if (pedido.cancelado) R.drawable.bg_cuadro_rojo else R.drawable.bg_cuadro_rosa)
     }
 
     /** Pinta los puntos, líneas y textos según el paso actual (1, 2 o 3). */
@@ -69,8 +111,8 @@ class PedidoAdapter(
         fun etiqueta(tv: TextView, numero: Int) {
             val esActual = numero == paso
             tv.setTextColor(if (esActual) activo else suave)
-            tv.typeface = androidx.core.content.res.ResourcesCompat.getFont(
-                ctx, if (esActual) R.font.jakarta_bold else R.font.jakarta_regular)
+            tv.typeface = ResourcesCompat.getFont(ctx,
+                if (esActual) R.font.jakarta_bold else R.font.jakarta_regular)
         }
 
         punto(b.punto1, paso >= 1)
