@@ -21,6 +21,7 @@ import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.google.android.material.chip.Chip
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.firebase.firestore.FirebaseFirestore
 import com.gregorio.tandemmg.data.PedidoRepository
 import com.gregorio.tandemmg.databinding.ActivityAdminPedidosBinding
 import com.gregorio.tandemmg.databinding.ItemAdminPedidoBinding
@@ -34,7 +35,9 @@ class AdminPedidosActivity : AppCompatActivity() {
     private lateinit var binding: ActivityAdminPedidosBinding
     private lateinit var adapter: AdminPedidoAdapter
     private val repositorio = PedidoRepository()
+    private val db = FirebaseFirestore.getInstance()
     private var todos: List<Pedido> = emptyList()
+    private var cuentas: Map<String, String> = emptyMap()   // uid → nombre de la cuenta
     private var filtro = "Pendientes"
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -45,6 +48,7 @@ class AdminPedidosActivity : AppCompatActivity() {
         binding.btnAtras.setOnClickListener { finish() }
 
         adapter = AdminPedidoAdapter(
+            nombreCuenta = { uid -> cuentas[uid] },
             onAvanzar = { avanzar(it) },
             onCancelar = { confirmarCancelacion(it) },
             onWhatsApp = { escribirAlCliente(it) },
@@ -74,8 +78,20 @@ class AdminPedidosActivity : AppCompatActivity() {
         }
     }
 
+    /** 1) Nombres de las cuentas  2) Pedidos */
     private fun cargar() {
         binding.progreso.isVisible = true
+        db.collection("usuarios").get()
+            .addOnSuccessListener { resultado ->
+                cuentas = resultado.documents.associate { doc ->
+                    doc.id to doc.getString("nombre").orEmpty()
+                }
+                cargarPedidos()
+            }
+            .addOnFailureListener { cargarPedidos() }   // si falla, igual mostramos los pedidos
+    }
+
+    private fun cargarPedidos() {
         repositorio.obtenerTodos(
             onListo = { lista ->
                 binding.progreso.isVisible = false
@@ -125,7 +141,7 @@ class AdminPedidosActivity : AppCompatActivity() {
         repositorio.cambiarEstado(p.id, nuevo,
             onListo = {
                 Toast.makeText(this, "Pedido #${p.numeroCorto}: $nuevo", Toast.LENGTH_SHORT).show()
-                cargar()   // recargamos para ver el cambio
+                cargarPedidos()   // recargamos para ver el cambio
             },
             onError = { Toast.makeText(this, "No se pudo actualizar. Revisa tu conexión.", Toast.LENGTH_LONG).show() }
         )
@@ -152,6 +168,7 @@ class AdminPedidosActivity : AppCompatActivity() {
     // ---------- Adapter ----------
 
     private class AdminPedidoAdapter(
+        private val nombreCuenta: (String) -> String?,
         private val onAvanzar: (Pedido) -> Unit,
         private val onCancelar: (Pedido) -> Unit,
         private val onWhatsApp: (Pedido) -> Unit,
@@ -171,8 +188,16 @@ class AdminPedidosActivity : AppCompatActivity() {
 
             val fecha = p.fecha?.let { SimpleDateFormat("d MMM yyyy", mx).format(it) } ?: "hoy"
             b.tvNumero.text = "#${p.numeroCorto} · $fecha"
-            b.tvCliente.text = p.nombre.ifBlank { "Cliente" }
             b.tvTotal.text = String.format(mx, "$%,.0f", p.total)
+
+            // Quién recibe (nombre del Checkout) y, si es distinto, quién lo pidió (la cuenta)
+            val nombrePedido = p.nombre.ifBlank { "Cliente" }
+            val cuenta = nombreCuenta(p.clienteId)?.takeIf { it.isNotBlank() }
+            val mismoNombre = cuenta != null &&
+                    nombrePedido.substringBefore(" ").equals(cuenta.substringBefore(" "), ignoreCase = true)
+            b.tvCliente.text = if (cuenta != null && !mismoNombre)
+                "$nombrePedido · cuenta de ${cuenta.substringBefore(" ")}"
+            else nombrePedido
 
             // Todos los productos en una línea: "Taza ×2 · Blanco, Cuadro ×1"
             b.tvProductos.text = p.productos.joinToString(", ") { m ->
