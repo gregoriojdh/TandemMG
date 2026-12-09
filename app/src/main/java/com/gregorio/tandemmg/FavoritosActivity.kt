@@ -48,7 +48,7 @@ class FavoritosActivity : AppCompatActivity() {
                 binding.progreso.isVisible = false
                 todos = resultado.documents.mapNotNull { doc ->
                     try { doc.toObject(Producto::class.java) } catch (e: Exception) { null }
-                }.sortedBy { it.orden }
+                }.filter { it.activo }.sortedBy { it.orden }
                 mostrar()
             }
             .addOnFailureListener {

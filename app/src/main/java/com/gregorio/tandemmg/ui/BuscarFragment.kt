@@ -103,7 +103,7 @@ class BuscarFragment : Fragment(R.layout.fragment_buscar) {
                 // mapNotNull + try: si un documento está mal, se salta y no truena la app
                 todos = resultado.documents.mapNotNull { doc ->
                     try { doc.toObject(Producto::class.java) } catch (e: Exception) { null }
-                }.sortedBy { it.orden }
+                }.filter { it.activo }.sortedBy { it.orden }
                 mostrarCategorias()
                 actualizar()
             }

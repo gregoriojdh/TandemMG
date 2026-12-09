@@ -29,11 +29,12 @@ class ProductoRepository {
                         Log.e(TAG, "Producto con datos inválidos (${doc.id}): ${e.message}")
                         null
                     }
-                }
+                }.filter { it.activo }   // los productos ocultos por el admin no se muestran
                 onResultado(productos)
             }
             .addOnFailureListener { e -> onError(e) }
     }
+
     /** Lee un solo producto por su ID (para la pantalla de detalle) */
     fun obtenerProducto(
         id: String,

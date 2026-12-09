@@ -55,8 +55,12 @@ class AdminActivity : AppCompatActivity() {
         binding.tilePedidos.setOnClickListener {
             startActivity(Intent(this, AdminPedidosActivity::class.java))
         }
-        binding.tileProductos.setOnClickListener { proximamente("Productos") }
-        binding.tileNuevo.setOnClickListener { proximamente("Nuevo producto") }
+        binding.tileProductos.setOnClickListener {
+            startActivity(Intent(this, AdminProductosActivity::class.java))
+        }
+        binding.tileNuevo.setOnClickListener {
+            startActivity(Intent(this, AdminProductoFormActivity::class.java))
+        }
         binding.tileClientes.setOnClickListener { mostrarClientes() }
     }
 

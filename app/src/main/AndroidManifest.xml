@@ -71,6 +71,15 @@
             android:name=".AdminPedidosActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".AdminProductosActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".AdminProductoFormActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
     </application>
 
 </manifest>
