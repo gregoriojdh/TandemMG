@@ -31,7 +31,7 @@ class CheckoutActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         val usuario = FirebaseAuth.getInstance().currentUser
-        val items = CarritoRepository.items.value.orEmpty()
+        val items = CarritoRepository.itemsConPrecioFinal()
         // Por seguridad: sin sesión o con carrito vacío no se puede estar aquí
         if (usuario == null || items.isEmpty()) {
             finish()
@@ -53,8 +53,8 @@ class CheckoutActivity : AppCompatActivity() {
         val piezas = items.sumOf { it.cantidad }
         binding.tvPiezas.text = if (piezas == 1) "1 producto" else "$piezas productos"
         val total = CarritoRepository.total()
-        binding.tvSubtotal.text = formatear(total)
-        binding.tvTotal.text = formatear(total)
+        binding.tvSubtotal.text = formatear(total + CarritoRepository.ahorro())   // sin promoción
+        binding.tvTotal.text = formatear(total)                                    // con promoción
     }
 
     private fun marcarEntrega(domicilio: Boolean) {
@@ -99,8 +99,9 @@ class CheckoutActivity : AppCompatActivity() {
         if (fechaElegida == null) { aviso("Elige la fecha en que lo necesitas"); return }
 
         val usuario = FirebaseAuth.getInstance().currentUser ?: return
-        val items = CarritoRepository.items.value.orEmpty()
+        val items = CarritoRepository.itemsConPrecioFinal()   // precios ya con promoción
         val total = CarritoRepository.total()
+        val ahorro = CarritoRepository.ahorro()
         val entrega = if (entregaADomicilio) "Envío a domicilio" else "Recoger en punto de entrega"
 
         enviando = true
@@ -144,6 +145,7 @@ class CheckoutActivity : AppCompatActivity() {
             if (item.fotoUri != null) sb.append("   Lleva foto: te la envío por este chat\n")
         }
         sb.append("\nTotal estimado: ${formatear(total)}\n")
+        val ahorro = items.sumOf { it.cantidad * 0.0 }   // (no se usa: el ahorro va abajo)
         sb.append("Entrega: $entrega\n")
         if (direccion.isNotBlank() && entrega.startsWith("Envío")) sb.append("Dirección: $direccion\n")
         sb.append("Para el: $fechaElegida\n\n")

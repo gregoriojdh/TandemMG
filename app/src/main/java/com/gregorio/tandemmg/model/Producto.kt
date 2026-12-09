@@ -11,7 +11,9 @@ data class Producto(
     val descripcion: String = "",
     val orden: Long = 0,
     val colores: List<ColorOpcion> = emptyList(),
-    val activo: Boolean = true      // false = oculto del catálogo (sin borrarlo)
+    val activo: Boolean = true,      // false = oculto del catálogo (sin borrarlo)
+    val promoCantidad: Long = 0,     // a partir de cuántas piezas aplica (0 = sin promoción)
+    val promoPrecio: Double = 0.0    // precio por pieza con promoción
 )
 
 data class ColorOpcion(

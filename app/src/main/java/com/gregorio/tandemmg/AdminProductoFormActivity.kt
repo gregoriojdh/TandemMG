@@ -107,6 +107,11 @@ class AdminProductoFormActivity : AppCompatActivity() {
                 binding.swActivo.isChecked = p.activo
                 // Colores en texto: "Blanco:0, Negro:20"
                 binding.etColores.setText(p.colores.joinToString(", ") {
+                    if (p.promoCantidad > 0) {
+                        binding.etPromoCantidad.setText(p.promoCantidad.toString())
+                        binding.etPromoPrecio.setText(
+                            if (p.promoPrecio % 1.0 == 0.0) p.promoPrecio.toLong().toString() else p.promoPrecio.toString())
+                    }
                     "${it.nombre}:${if (it.extra % 1.0 == 0.0) it.extra.toLong() else it.extra}"
                 })
                 imagenActual = p.imagenUrl
@@ -243,7 +248,9 @@ class AdminProductoFormActivity : AppCompatActivity() {
             "orden" to (binding.etOrden.text.toString().toLongOrNull() ?: siguienteOrden),
             "activo" to binding.swActivo.isChecked,
             "imagenUrl" to imagen,
-            "colores" to leerColores(binding.etColores.text.toString())
+            "colores" to leerColores(binding.etColores.text.toString()),
+            "promoCantidad" to (binding.etPromoCantidad.text.toString().toLongOrNull() ?: 0L),
+            "promoPrecio" to (binding.etPromoPrecio.text.toString().toDoubleOrNull() ?: 0.0)
         )
 
         mostrarCargando(true)
