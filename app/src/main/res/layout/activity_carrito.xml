@@ -130,6 +130,34 @@
                         android:fontFamily="@font/jakarta_semibold" android:text="$0" android:textColor="@color/tandem_ciruela" android:textSize="14sp" />
                 </LinearLayout>
 
+                <!-- Descuento por promoción (solo aparece si hay) -->
+                <LinearLayout
+                    android:id="@+id/filaDescuento"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="horizontal"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:fontFamily="@font/jakarta_regular"
+                        android:text="Descuento (promoción)"
+                        android:textColor="@color/tandem_verde"
+                        android:textSize="15sp" />
+
+                    <TextView
+                        android:id="@+id/tvDescuento"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/jakarta_bold"
+                        android:text="−$0"
+                        android:textColor="@color/tandem_verde"
+                        android:textSize="15sp" />
+                </LinearLayout>
+
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

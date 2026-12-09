@@ -55,9 +55,9 @@ class CarritoActivity : AppCompatActivity() {
 
         // Cada vez que el carrito cambia, la pantalla se redibuja sola
         // Cada vez que el carrito cambia, la pantalla se redibuja sola
+        // Cada vez que el carrito cambia, la pantalla se redibuja sola
         CarritoRepository.items.observe(this) { lista ->
-            // notifyDataSetChanged: una promoción cambia el precio de OTRAS filas también
-            adapter.submitList(lista.toList()) { adapter.notifyDataSetChanged() }
+            adapter.submitList(lista.toList())
             val vacio = lista.isEmpty()
             binding.vistaVacia.isVisible = vacio
             binding.resumen.isVisible = !vacio
@@ -66,8 +66,12 @@ class CarritoActivity : AppCompatActivity() {
 
             val piezas = lista.sumOf { it.cantidad }
             binding.tvConteo.text = piezas.toString()
-            // Subtotal = precio normal; Total = ya con promoción
+
+            // Subtotal (precio normal) → Descuento (promoción) → Total
+            val descuento = CarritoRepository.ahorro()
             binding.tvSubtotal.text = formatear(lista.sumOf { it.subtotal })
+            binding.filaDescuento.isVisible = descuento > 0
+            binding.tvDescuento.text = "−" + formatear(descuento)
             binding.tvTotal.text = formatear(CarritoRepository.total())
         }
     }

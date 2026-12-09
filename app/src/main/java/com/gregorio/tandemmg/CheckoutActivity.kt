@@ -52,9 +52,13 @@ class CheckoutActivity : AppCompatActivity() {
     private fun mostrarResumen(items: List<ItemCarrito>) {
         val piezas = items.sumOf { it.cantidad }
         binding.tvPiezas.text = if (piezas == 1) "1 producto" else "$piezas productos"
+        // Subtotal (precio normal) → Descuento (promoción) → Total
         val total = CarritoRepository.total()
-        binding.tvSubtotal.text = formatear(total + CarritoRepository.ahorro())   // sin promoción
-        binding.tvTotal.text = formatear(total)                                    // con promoción
+        val descuento = CarritoRepository.ahorro()
+        binding.tvSubtotal.text = formatear(total + descuento)
+        binding.filaDescuento.isVisible = descuento > 0
+        binding.tvDescuento.text = "−" + formatear(descuento)
+        binding.tvTotal.text = formatear(total)
     }
 
     private fun marcarEntrega(domicilio: Boolean) {
@@ -144,6 +148,8 @@ class CheckoutActivity : AppCompatActivity() {
             if (item.texto.isNotBlank()) sb.append("   Texto: \"${item.texto}\"\n")
             if (item.fotoUri != null) sb.append("   Lleva foto: te la envío por este chat\n")
         }
+        val descuento = CarritoRepository.ahorro()
+        if (descuento > 0) sb.append("\nDescuento por promoción: −${formatear(descuento)}")
         sb.append("\nTotal estimado: ${formatear(total)}\n")
         val ahorro = items.sumOf { it.cantidad * 0.0 }   // (no se usa: el ahorro va abajo)
         sb.append("Entrega: $entrega\n")
