@@ -63,6 +63,14 @@
             android:name=".FavoritosActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".AdminActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".AdminPedidosActivity"
+            android:exported="false" />
+
     </application>
 
 </manifest>

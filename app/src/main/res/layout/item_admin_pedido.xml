@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp"
+    app:cardBackgroundColor="@android:color/white"
+    app:cardCornerRadius="18dp"
+    app:cardElevation="0dp"
+    app:strokeColor="@color/tandem_borde"
+    app:strokeWidth="1dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="14dp">
+
+        <!-- Número y estado -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvNumero"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="@font/jakarta_regular"
+                android:text="#1DHP · 8 dic 2026"
+                android:textColor="@color/tandem_texto_suave"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/tvEstado"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/jakarta_semibold"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="3dp"
+                android:text="Recibido"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <!-- Foto, cliente y total -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:id="@+id/ivFoto"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/bg_cuadro_rosa"
+                android:contentDescription="@null"
+                android:scaleType="centerCrop" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvCliente"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/jakarta_bold"
+                    android:text="Rodrigo"
+                    android:textColor="@color/tandem_ciruela"
+                    android:textSize="15sp" />
+
+                <TextView
+                    android:id="@+id/tvProductos"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/jakarta_regular"
+                    android:text="Taza personalizada ×1 · Blanco"
+                    android:textColor="@color/tandem_ciruela"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvTotal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/jakarta_extrabold"
+                android:text="$370"
+                android:textColor="@color/tandem_frambuesa"
+                android:textSize="16sp" />
+        </LinearLayout>
+
+        <!-- Entrega -->
+        <TextView
+            android:id="@+id/tvEntrega"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:fontFamily="@font/jakarta_regular"
+            android:text="A domicilio · para 11/12/2026 · Tuxtla Gutiérrez"
+            android:textColor="@color/tandem_texto_suave"
+            android:textSize="12sp" />
+
+        <!-- Acciones -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/btnAvanzar"
+                android:layout_width="0dp"
+                android:layout_height="42dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_boton_lila"
+                android:fontFamily="@font/jakarta_bold"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:text="Pasar a preparación"
+                android:textColor="@android:color/white"
+                android:textSize="13sp" />
+
+            <ImageButton
+                android:id="@+id/btnWhatsApp"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_boton_borde_verde"
+                android:contentDescription="Escribir al cliente"
+                android:padding="10dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_whatsapp"
+                app:tint="@color/tandem_verde" />
+
+            <ImageButton
+                android:id="@+id/btnCancelar"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_boton_borde_rojo"
+                android:contentDescription="Cancelar pedido"
+                android:padding="11dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_cerrar"
+                app:tint="@color/tandem_rojo" />
+        </LinearLayout>
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

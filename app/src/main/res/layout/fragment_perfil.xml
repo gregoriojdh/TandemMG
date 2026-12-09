@@ -268,6 +268,52 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
 
+                <!-- Panel de administrador (solo se ve si el rol es admin) -->
+                <LinearLayout
+                    android:id="@+id/filaAdmin"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="?attr/selectableItemBackground"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="14dp"
+                    android:visibility="gone">
+
+                    <ImageView
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:background="@drawable/bg_circulo_rosa"
+                        android:contentDescription="@null"
+                        android:padding="9dp"
+                        android:src="@drawable/ic_panel"
+                        app:tint="@color/tandem_frambuesa" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1"
+                        android:fontFamily="@font/jakarta_bold"
+                        android:text="Panel de administrador"
+                        android:textColor="@color/tandem_frambuesa"
+                        android:textSize="15sp" />
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_flecha_derecha"
+                        app:tint="@color/tandem_frambuesa" />
+                </LinearLayout>
+
+                <View
+                    android:id="@+id/divAdmin"
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginStart="64dp"
+                    android:background="@color/tandem_borde"
+                    android:visibility="gone" />
+
                 <!-- Mis pedidos -->
                 <LinearLayout
                     android:id="@+id/filaPedidos"

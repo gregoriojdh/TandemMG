@@ -9,8 +9,12 @@ import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.userProfileChangeRequest
 import com.google.firebase.firestore.FirebaseFirestore
+import com.gregorio.tandemmg.AdminActivity
+import com.gregorio.tandemmg.FavoritosActivity
 import com.gregorio.tandemmg.LoginActivity
+import com.gregorio.tandemmg.MainActivity
 import com.gregorio.tandemmg.R
 import com.gregorio.tandemmg.RegisterActivity
 import com.gregorio.tandemmg.data.CarritoRepository
@@ -21,6 +25,7 @@ import com.gregorio.tandemmg.databinding.FragmentPerfilBinding
  * Pantalla "Mi perfil". Tiene dos estados:
  *  - Invitado: botones para iniciar sesión o crear cuenta.
  *  - Con sesión: datos del cliente, contadores y cerrar sesión.
+ *    Si el rol es "admin", además aparece el acceso al panel.
  */
 class PerfilFragment : Fragment(R.layout.fragment_perfil) {
 
@@ -48,11 +53,14 @@ class PerfilFragment : Fragment(R.layout.fragment_perfil) {
         binding.btnCrearCuenta.setOnClickListener {
             startActivity(Intent(requireContext(), RegisterActivity::class.java))
         }
+        binding.filaAdmin.setOnClickListener {
+            startActivity(Intent(requireContext(), AdminActivity::class.java))
+        }
         binding.filaPedidos.setOnClickListener {
-            (activity as? com.gregorio.tandemmg.MainActivity)?.irAPedidos()
+            (activity as? MainActivity)?.irAPedidos()
         }
         binding.filaFavoritos.setOnClickListener {
-            startActivity(Intent(requireContext(), com.gregorio.tandemmg.FavoritosActivity::class.java))
+            startActivity(Intent(requireContext(), FavoritosActivity::class.java))
         }
         binding.filaContacto.setOnClickListener { abrirWhatsApp() }
         binding.filaLegal.setOnClickListener { elegirDocumentoLegal() }
@@ -81,34 +89,57 @@ class PerfilFragment : Fragment(R.layout.fragment_perfil) {
         binding.ivAvatarInvitado.isVisible = !conSesion
         binding.cardAcceso.isVisible = !conSesion
 
+        // El panel se oculta hasta confirmar el rol en Firestore
+        binding.filaAdmin.isVisible = false
+        binding.divAdmin.isVisible = false
+
         if (usuario == null) {
             binding.tvNombre.text = "Hola, invitado"
             binding.tvCorreo.text = "Crea tu cuenta para pedir y seguir tus regalos"
             return
         }
 
+        // Nombre provisional mientras llega el de Firestore
         val nombre = usuario.displayName?.takeIf { it.isNotBlank() }
             ?: usuario.email?.substringBefore("@")?.replaceFirstChar { it.uppercase() }
             ?: "Cliente"
-        binding.tvNombre.text = nombre
-        binding.tvInicial.text = nombre.first().uppercase()
+        ponerNombre(nombre)
         binding.tvCorreo.text = usuario.email.orEmpty()
 
         cargarDatosExtra(usuario.uid, usuario.email.orEmpty())
     }
 
-    /** Lee teléfono y rol de usuarios/{uid}, y cuenta sus pedidos. */
+    private fun ponerNombre(nombre: String) {
+        binding.tvNombre.text = nombre
+        binding.tvInicial.text = nombre.first().uppercase()
+    }
+
+    /** Lee nombre, teléfono y rol de usuarios/{uid}, y cuenta sus pedidos. */
     private fun cargarDatosExtra(uid: String, correo: String) {
         db.collection("usuarios").document(uid).get()
             .addOnSuccessListener { doc ->
                 if (_binding == null) return@addOnSuccessListener   // ya salió de la pantalla
+
+                // Nombre real guardado en Firestore
+                val nombreFirestore = doc.getString("nombre").orEmpty()
+                if (nombreFirestore.isNotBlank()) {
+                    ponerNombre(nombreFirestore)
+                    sincronizarNombre(nombreFirestore)
+                }
+
                 val telefono = doc.getString("telefono").orEmpty()
                 if (telefono.isNotBlank()) binding.tvCorreo.text = "$correo · $telefono"
-                binding.tvRol.text = when (doc.getString("rol")) {
+
+                val rol = doc.getString("rol")
+                binding.tvRol.text = when (rol) {
                     "admin", "administrador" -> "Administrador"
                     "socio" -> "Socio"
                     else -> "Cliente"
                 }
+                // La fila del panel solo aparece para el administrador
+                val esAdmin = rol == "admin" || rol == "administrador"
+                binding.filaAdmin.isVisible = esAdmin
+                binding.divAdmin.isVisible = esAdmin
             }
 
         db.collection("pedidos").whereEqualTo("clienteId", uid).get()
@@ -116,6 +147,16 @@ class PerfilFragment : Fragment(R.layout.fragment_perfil) {
                 if (_binding == null) return@addOnSuccessListener
                 binding.tvNumPedidos.text = resultado.size().toString()
             }
+    }
+
+    /**
+     * Si la cuenta no tiene nombre en el inicio de sesión (cuentas viejas),
+     * le copiamos el de Firestore. Así el saludo de Inicio también lo muestra.
+     */
+    private fun sincronizarNombre(nombre: String) {
+        val usuario = auth.currentUser ?: return
+        if (usuario.displayName == nombre) return
+        usuario.updateProfile(userProfileChangeRequest { displayName = nombre })
     }
 
     private fun confirmarCierre() {
