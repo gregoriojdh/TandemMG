@@ -61,7 +61,9 @@ class AdminActivity : AppCompatActivity() {
         binding.tileNuevo.setOnClickListener {
             startActivity(Intent(this, AdminProductoFormActivity::class.java))
         }
-        binding.tileClientes.setOnClickListener { mostrarClientes() }
+        binding.tileClientes.setOnClickListener {
+            startActivity(Intent(this, AdminClientesActivity::class.java))
+        }
     }
 
     // Al regresar de cambiar un pedido, los números se actualizan
@@ -150,36 +152,6 @@ class AdminActivity : AppCompatActivity() {
         setTextColor(ContextCompat.getColor(context, color))
         typeface = ResourcesCompat.getFont(context,
             if (negrita) R.font.jakarta_bold else R.font.jakarta_regular)
-    }
-
-    /** Lista de clientes registrados; al tocar uno se abre su WhatsApp. */
-    private fun mostrarClientes() {
-        db.collection("usuarios").get()
-            .addOnSuccessListener { resultado ->
-                val clientes = resultado.documents
-                    .filter { it.getString("rol") != "admin" }
-                    .map { (it.getString("nombre") ?: "Sin nombre") to (it.getString("telefono") ?: "") }
-                if (clientes.isEmpty()) {
-                    Toast.makeText(this, "Aún no hay clientes registrados", Toast.LENGTH_SHORT).show()
-                    return@addOnSuccessListener
-                }
-                val opciones = clientes.map { (n, t) -> if (t.isBlank()) n else "$n · $t" }.toTypedArray()
-                MaterialAlertDialogBuilder(this)
-                    .setTitle("Clientes (${clientes.size})")
-                    .setItems(opciones) { _, i ->
-                        val tel = clientes[i].second.filter { it.isDigit() }
-                        if (tel.length == 10) {
-                            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/52$tel")))
-                        } else {
-                            Toast.makeText(this, "Este cliente no tiene teléfono registrado", Toast.LENGTH_SHORT).show()
-                        }
-                    }
-                    .setPositiveButton("Cerrar", null)
-                    .show()
-            }
-            .addOnFailureListener {
-                Toast.makeText(this, "No pudimos cargar los clientes", Toast.LENGTH_SHORT).show()
-            }
     }
 
     private fun proximamente(que: String) =
